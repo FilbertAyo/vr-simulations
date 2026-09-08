@@ -1,0 +1,171 @@
+/* Adilisha STEM Labs WebGL template
+   Tweak the CSS variables below to re-skin every experiment build at once. */
+
+:root {
+  --adilisha-bg:        #0F172A;   /* deep navy */
+  --adilisha-surface:   #111C31;   /* card background */
+  --adilisha-accent:    #3B82F6;   /* brand blue */
+  --adilisha-accent-2:  #60A5FA;   /* brand blue highlight */
+  --adilisha-text:      #F1F5F9;
+  --adilisha-muted:     #94A3B8;
+  --adilisha-danger:    #F87171;
+  --adilisha-radius:    12px;
+  --adilisha-shadow:    0 10px 30px rgba(0, 0, 0, 0.35);
+  --adilisha-font:      system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--adilisha-bg);
+  color: var(--adilisha-text);
+  font-family: var(--adilisha-font);
+  -webkit-font-smoothing: antialiased;
+}
+
+#adilisha-root {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+}
+
+/* -------- Unity canvas -------- */
+#unity-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--adilisha-bg);
+  outline: none;
+}
+
+/* -------- Loading overlay -------- */
+#adilisha-loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  background: radial-gradient(ellipse at center, #16233F 0%, var(--adilisha-bg) 70%);
+  padding: 24px;
+  animation: adilisha-fade-in 0.4s ease-out;
+}
+
+#adilisha-loading[hidden] { display: none; }
+
+#adilisha-logo {
+  width: min(420px, 72vw);
+  height: auto;
+  /* Logos ship on a black plate; screen-blend drops the plate on our navy bg. */
+  mix-blend-mode: screen;
+  filter: drop-shadow(0 4px 20px rgba(59, 130, 246, 0.25));
+}
+
+#adilisha-progress {
+  width: min(340px, 60vw);
+  height: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+#adilisha-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--adilisha-accent), var(--adilisha-accent-2));
+  border-radius: 999px;
+  transition: width 120ms ease-out;
+}
+
+#adilisha-status {
+  font-size: 14px;
+  color: var(--adilisha-muted);
+  letter-spacing: 0.2px;
+}
+
+/* -------- Error panel -------- */
+#adilisha-error {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: var(--adilisha-bg);
+}
+
+#adilisha-error[hidden] { display: none; }
+
+#adilisha-error-title {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--adilisha-danger);
+  margin-bottom: 8px;
+}
+
+#adilisha-error-body {
+  font-size: 14px;
+  color: var(--adilisha-muted);
+  max-width: 480px;
+  text-align: center;
+  line-height: 1.6;
+}
+
+/* -------- Footer (fullscreen only) -------- */
+#adilisha-footer {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  gap: 8px;
+  pointer-events: none;
+}
+
+#adilisha-footer[hidden] { display: none; }
+
+#adilisha-fullscreen {
+  pointer-events: auto;
+  padding: 8px 14px;
+  font-family: var(--adilisha-font);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--adilisha-text);
+  background: rgba(15, 23, 42, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--adilisha-radius);
+  backdrop-filter: blur(6px);
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+
+#adilisha-fullscreen:hover {
+  background: rgba(59, 130, 246, 0.25);
+  border-color: var(--adilisha-accent);
+}
+
+#adilisha-fullscreen:focus-visible {
+  outline: 2px solid var(--adilisha-accent);
+  outline-offset: 2px;
+}
+
+/* -------- Motion -------- */
+@keyframes adilisha-fade-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #adilisha-loading { animation: none; }
+  #adilisha-progress-fill { transition: none; }
+}
+
+@media (max-width: 480px) {
+  #adilisha-logo    { width: 80vw; }
+  #adilisha-progress { width: 80vw; }
+}

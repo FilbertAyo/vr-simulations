@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes">
+  <title>{{{ PRODUCT_NAME }}} | Adilisha STEM Labs</title>
+  <link rel="icon" type="image/png" href="TemplateData/favicon.png">
+  <link rel="stylesheet" href="TemplateData/style.css">
+</head>
+<body>
+  <div id="adilisha-root">
+    <canvas id="unity-canvas" tabindex="-1"></canvas>
+
+    <div id="adilisha-loading" role="status" aria-live="polite">
+      <img id="adilisha-logo" src="TemplateData/adilisha-logo.png" alt="Adilisha STEM Labs">
+      <div id="adilisha-progress">
+        <div id="adilisha-progress-fill"></div>
+      </div>
+      <div id="adilisha-status">Loading {{{ PRODUCT_NAME }}}&hellip;</div>
+    </div>
+
+    <div id="adilisha-error" hidden>
+      <div id="adilisha-error-title">Simulation failed to load</div>
+      <div id="adilisha-error-body"></div>
+    </div>
+
+    <footer id="adilisha-footer" hidden>
+      <button id="adilisha-fullscreen" type="button" aria-label="Toggle fullscreen">Fullscreen</button>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var canvas = document.getElementById("unity-canvas");
+      var loading = document.getElementById("adilisha-loading");
+      var progressFill = document.getElementById("adilisha-progress-fill");
+      var statusEl = document.getElementById("adilisha-status");
+      var errorPanel = document.getElementById("adilisha-error");
+      var errorBody = document.getElementById("adilisha-error-body");
+      var footer = document.getElementById("adilisha-footer");
+      var fullscreenBtn = document.getElementById("adilisha-fullscreen");
+
+      function showError(message) {
+        loading.hidden = true;
+        errorBody.textContent = message;
+        errorPanel.hidden = false;
+        try {
+          parent.postMessage({
+            source: "adilisha-lab",
+            type: "error",
+            payload: { message: String(message) }
+          }, "*");
+        } catch (_) {}
+      }
+
+      window.addEventListener("error", function (e) {
+        console.error("[Adilisha] window error", e);
+      });
+
+      var buildUrl = "Build";
+      var loaderUrl = buildUrl + "/{{{ LOADER_FILENAME }}}";
+      var config = {
+        arguments: [],
+        dataUrl: buildUrl + "/{{{ DATA_FILENAME }}}",
+        frameworkUrl: buildUrl + "/{{{ FRAMEWORK_FILENAME }}}",
+        codeUrl: buildUrl + "/{{{ CODE_FILENAME }}}",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "{{{ COMPANY_NAME }}}",
+        productName: "{{{ PRODUCT_NAME }}}",
+        productVersion: "{{{ PRODUCT_VERSION }}}",
+        matchWebGLToCanvasSize: true,
+        devicePixelRatio: window.devicePixelRatio || 1,
+        showBanner: function (msg, type) {
+          console[type === "error" ? "error" : "log"]("[Unity] " + msg);
+        }
+      };
+
+      var script = document.createElement("script");
+      script.src = loaderUrl;
+      script.onload = function () {
+        createUnityInstance(canvas, config, function (progress) {
+          progressFill.style.width = (100 * progress) + "%";
+          statusEl.textContent = "Loading " + Math.round(progress * 100) + "%";
+        }).then(function (instance) {
+          loading.hidden = true;
+          footer.hidden = false;
+          fullscreenBtn.addEventListener("click", function () {
+            instance.SetFullscreen(1);
+          });
+          try {
+            parent.postMessage({
+              source: "adilisha-lab",
+              type: "ready",
+              payload: {
+                slug: "{{{ PRODUCT_NAME }}}".toLowerCase().replace(/\s+/g, "-")
+              }
+            }, "*");
+          } catch (_) {}
+        }).catch(showError);
+      };
+      script.onerror = function () {
+        showError("Could not load simulation script. Check network and reload.");
+      };
+      document.body.appendChild(script);
+    })();
+  </script>
+</body>
+</html>

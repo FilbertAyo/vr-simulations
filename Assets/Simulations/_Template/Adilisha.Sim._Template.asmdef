@@ -1,0 +1,18 @@
+{
+    "name": "Adilisha.Sim._Template",
+    "rootNamespace": "Adilisha.Sim._Template",
+    "references": [
+        "Adilisha.Shared"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "ADILISHA_TEMPLATE_UNUSED"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
