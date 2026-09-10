@@ -12,9 +12,9 @@ namespace Adilisha.Shared.Navigation
     {
         public static void Open(string slug)
         {
-            if (string.IsNullOrEmpty(slug))
+            if (!ExperimentRegistry.IsValidSlug(slug))
             {
-                Debug.LogWarning("[ExperimentLauncher] Ignored empty slug.");
+                Debug.LogWarning($"[ExperimentLauncher] Ignored invalid slug '{slug}'.");
                 return;
             }
 

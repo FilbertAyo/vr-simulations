@@ -31,6 +31,36 @@ namespace Adilisha.Shared.Navigation
             return string.IsNullOrEmpty(slug) ? null : ProdBaseUrl + slug + "/";
         }
 
+        /// <summary>
+        /// kebab-case path segment (e.g. <c>build-circuit</c>). Rejects empty
+        /// strings, path traversal, and anything that is not a single URL segment.
+        /// </summary>
+        public static bool IsValidSlug(string slug)
+        {
+            if (string.IsNullOrEmpty(slug)) return false;
+
+            var lastWasHyphen = true; // leading hyphen is invalid
+            for (var i = 0; i < slug.Length; i++)
+            {
+                var c = slug[i];
+                if ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9'))
+                {
+                    lastWasHyphen = false;
+                    continue;
+                }
+
+                if (c == '-' && !lastWasHyphen)
+                {
+                    lastWasHyphen = true;
+                    continue;
+                }
+
+                return false;
+            }
+
+            return !lastWasHyphen;
+        }
+
         public static IEnumerable<string> AllSlugs => s_devUrls.Keys;
     }
 }
