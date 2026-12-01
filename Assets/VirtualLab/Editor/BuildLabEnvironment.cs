@@ -27,6 +27,9 @@ namespace VirtualLab.EditorTools
         // small board beside it: periodic table (3072 x 2048, matches the 1.2 x 0.8 m board)
         const string PeriodicTablePath = TexFolder + "/SmallBoard_PeriodicTable.png";
         const string PeriodicTableMaterialPath = MatFolder + "/Periodic_Table_Board.mat";
+        // small board on the other side: mathematics formulas and graph (3072 x 2048)
+        const string MathsBoardPath = TexFolder + "/SmallBoard_Maths.png";
+        const string MathsBoardMaterialPath = MatFolder + "/Maths_Board.mat";
         const string BoardLogoMaterialPath = MatFolder + "/Adilisha_Board_Logo.mat";
 
         // room size
@@ -63,16 +66,18 @@ namespace VirtualLab.EditorTools
             BuildBackCounter(env);
             BuildFumeHood(env, new Vector3(4.05f, 0f, 3.55f));
             var benches = new List<Transform>();
-            benches.Add(BuildIslandBench(env, "Student Bench 1", new Vector3(-2.2f, 0f, -0.6f)));
-            benches.Add(BuildIslandBench(env, "Student Bench 2", new Vector3(1.0f, 0f, -0.6f)));
-            benches.Add(BuildIslandBench(env, "Student Bench 3", new Vector3(-2.2f, 0f, 1.7f)));
-            benches.Add(BuildIslandBench(env, "Student Bench 4", new Vector3(1.0f, 0f, 1.7f)));
+            // one STEM subject per bench (S, T, E and M all have a home)
+            benches.Add(BuildIslandBench(env, "Physics Bench", new Vector3(-2.2f, 0f, -0.6f), "Physics"));
+            benches.Add(BuildIslandBench(env, "Technology Bench", new Vector3(1.0f, 0f, -0.6f), "Technology"));
+            benches.Add(BuildIslandBench(env, "Biology Bench", new Vector3(-2.2f, 0f, 1.7f), "Biology"));
+            benches.Add(BuildIslandBench(env, "Chemistry Bench", new Vector3(1.0f, 0f, 1.7f), "Chemistry"));
             var teacher = BuildTeacherBench(env, new Vector3(0f, 0f, -2.75f));
+            BuildEngineeringCorner(env);
             BuildCeilingLights(env);
             SetupSunSkyAndPost();
             MarkStatic(env.gameObject);
 
-            var viewer = SetupCamera(env, benches[0], teacher);
+            var viewer = SetupCamera(env, benches, teacher);
 
             SaveMeshes();
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -239,6 +244,29 @@ namespace VirtualLab.EditorTools
 
             mats["Adilisha Board Logo"] = BoardArtMaterial(BoardLogoPath, BoardLogoMaterialPath);
             mats["Periodic Table Board"] = BoardArtMaterial(PeriodicTablePath, PeriodicTableMaterialPath);
+            mats["Maths Board"] = BoardArtMaterial(MathsBoardPath, MathsBoardMaterialPath);
+
+            // STEM subject colours (signs) and props
+            Plain("Sign Chemistry", new Color(0.05f, 0.42f, 0.72f), 0f, 0.4f);
+            Plain("Sign Biology", new Color(0.12f, 0.52f, 0.24f), 0f, 0.4f);
+            Plain("Sign Physics", new Color(0.86f, 0.4f, 0.05f), 0f, 0.4f);
+            Plain("Sign Technology", new Color(0.42f, 0.2f, 0.62f), 0f, 0.4f);
+            Plain("Sign Engineering", new Color(0.8f, 0.58f, 0.04f), 0f, 0.4f);
+            Plain("Sign Maths", new Color(0.72f, 0.12f, 0.15f), 0f, 0.4f);
+            Plain("Plant Green", new Color(0.16f, 0.45f, 0.14f), 0f, 0.35f);
+            Plain("Terracotta", new Color(0.62f, 0.3f, 0.17f), 0f, 0.25f);
+            Plain("Soil", new Color(0.18f, 0.12f, 0.07f), 0f, 0.1f);
+            Plain("Agar", new Color(0.86f, 0.78f, 0.45f), 0f, 0.6f);
+            Plain("PCB Teal", new Color(0.0f, 0.42f, 0.55f), 0f, 0.55f);
+            Plain("PCB Green", new Color(0.04f, 0.33f, 0.15f), 0f, 0.55f);
+            Plain("Laptop Grey", new Color(0.32f, 0.33f, 0.35f), 0.7f, 0.6f);
+            Plain("Copper", new Color(0.86f, 0.5f, 0.3f), 1f, 0.6f);
+            Plain("Brass", new Color(0.8f, 0.64f, 0.3f), 1f, 0.65f);
+            Plain("Deep Blue", new Color(0.1f, 0.3f, 0.78f), 0f, 0.5f);
+            Plain("Light Grey", new Color(0.78f, 0.79f, 0.8f), 0f, 0.4f);
+            Emissive("Screen", new Color(0.22f, 0.45f, 0.8f), 1.3f);
+            Emissive("LED Red", new Color(1f, 0.12f, 0.05f), 3f);
+            Emissive("Bulb Glow", new Color(1f, 0.85f, 0.45f), 2.5f);
 
             Glass("Window Glass", new Color(0.85f, 0.93f, 0.97f, 0.12f));
             Glass("Lab Glass", new Color(0.9f, 0.96f, 0.98f, 0.2f));
@@ -506,6 +534,14 @@ namespace VirtualLab.EditorTools
             Box("PT Frame L", fw, new Vector3(-4.015f, 1.7f, 0.02f), new Vector3(0.03f, 0.86f, 0.03f), "Window Frame");
             Box("PT Frame R", fw, new Vector3(-2.785f, 1.7f, 0.02f), new Vector3(0.03f, 0.86f, 0.03f), "Window Frame");
             BoardArt("Board Periodic Table", fw, new Vector3(-3.4f, 1.7f, 0.027f), new Vector2(1.185f, 0.79f), mats["Periodic Table Board"]);
+
+            // small board on the right: mathematics
+            Box("Maths Board", fw, new Vector3(3.4f, 1.7f, 0.015f), new Vector3(1.2f, 0.8f, 0.02f), "Whiteboard");
+            Box("MB Frame Top", fw, new Vector3(3.4f, 2.115f, 0.02f), new Vector3(1.25f, 0.03f, 0.03f), "Window Frame");
+            Box("MB Frame Bottom", fw, new Vector3(3.4f, 1.285f, 0.02f), new Vector3(1.25f, 0.03f, 0.03f), "Window Frame");
+            Box("MB Frame L", fw, new Vector3(2.785f, 1.7f, 0.02f), new Vector3(0.03f, 0.86f, 0.03f), "Window Frame");
+            Box("MB Frame R", fw, new Vector3(4.015f, 1.7f, 0.02f), new Vector3(0.03f, 0.86f, 0.03f), "Window Frame");
+            BoardArt("Board Maths", fw, new Vector3(3.4f, 1.7f, 0.027f), new Vector2(1.185f, 0.79f), mats["Maths Board"]);
         }
 
         /// A picture laid on a board face. A Quad's visible side faces -Z, so it is turned 180 degrees to face into the room (+Z).
@@ -551,7 +587,7 @@ namespace VirtualLab.EditorTools
             }
         }
 
-        static Transform BuildIslandBench(Transform env, string name, Vector3 pos)
+        static Transform BuildIslandBench(Transform env, string name, Vector3 pos, string subject)
         {
             var b = Group(name, env, pos);
             const float L = 2.4f, D = 1.2f, H = 0.9f;
@@ -573,14 +609,16 @@ namespace VirtualLab.EditorTools
             Rod("Shelf Post L", b, new Vector3(-L / 2 + 0.15f, H + 0.2f, 0), new Vector3(-L / 2 + 0.15f, H + 0.48f, 0), 0.015f, "Brushed Steel");
             Rod("Shelf Post R", b, new Vector3(L / 2 - 0.15f, H + 0.2f, 0), new Vector3(L / 2 - 0.15f, H + 0.48f, 0), 0.015f, "Brushed Steel");
             Box("Reagent Shelf", b, new Vector3(0, H + 0.48f, 0), new Vector3(L - 0.2f, 0.02f, 0.22f), "Epoxy Worktop");
-            string[] liquids = { "Liquid Blue", "Liquid Clear", "Liquid Green", "Liquid Orange", "Liquid Clear" };
-            for (int i = 0; i < 5; i++)
-                Bottle(b, $"Reagent {i}", new Vector3(-0.8f + i * 0.4f, H + 0.49f, 0), i % 2 == 0 ? "Amber Glass" : "Lab Glass", liquids[i]);
-
-            // a few items on the worktop
-            Beaker(b, "Beaker A", new Vector3(-0.7f, H, -0.35f), 0.04f, 0.1f, "Liquid Clear");
-            Flask(b, "Flask A", new Vector3(-0.45f, H, -0.3f), "Liquid Blue");
-            TestTubeRack(b, "Rack A", new Vector3(0.5f, H, -0.35f));
+            Rod("Sign Post L", b, new Vector3(-0.3f, H + 0.49f, 0), new Vector3(-0.3f, H + 0.76f, 0), 0.006f, "Brushed Steel");
+            Rod("Sign Post R", b, new Vector3(0.3f, H + 0.49f, 0), new Vector3(0.3f, H + 0.76f, 0), 0.006f, "Brushed Steel");
+            SubjectSign(b, new Vector3(0, H + 0.82f, 0), subject, true);
+            switch (subject)
+            {
+                case "Chemistry": ChemistryProps(b, H); break;
+                case "Biology": BiologyProps(b, H); break;
+                case "Physics": PhysicsProps(b, H); break;
+                case "Technology": TechnologyProps(b, H); break;
+            }
 
             // stools
             for (int i = 0; i < 3; i++)
@@ -599,10 +637,7 @@ namespace VirtualLab.EditorTools
             Box("Worktop", b, new Vector3(0, H - 0.015f, 0), new Vector3(L, 0.03f, D), "Epoxy Worktop", true);
             Box("Small Sink", b, new Vector3(0.8f, H + 0.001f, 0), new Vector3(0.4f, 0.004f, 0.32f), "Sink Basin");
             Faucet(b, new Vector3(0.8f, H, 0.2f), 0f);
-            Beaker(b, "Demo Beaker", new Vector3(-0.3f, H, 0.1f), 0.045f, 0.12f, "Liquid Purple");
-            Flask(b, "Demo Flask", new Vector3(0.0f, H, 0.05f), "Liquid Orange");
-            Bottle(b, "Demo Bottle", new Vector3(-0.6f, H, -0.05f), "Amber Glass", "Liquid Clear");
-            TestTubeRack(b, "Demo Rack", new Vector3(0.35f, H, 0.15f));
+            MathsProps(b, H);
             return b;
         }
 
@@ -707,6 +742,276 @@ namespace VirtualLab.EditorTools
         // =====================================================================
         // Small props
         // =====================================================================
+
+        // =====================================================================
+        // STEM subject stations
+        // =====================================================================
+
+        /// Coloured subject sign. A TextMesh at yaw 0 reads from the -Z side, at yaw 180 from the +Z side.
+        static void SubjectSign(Transform parent, Vector3 pos, string subject, bool bothSides, float yaw = 0f)
+        {
+            var g = Group(subject + " Sign", parent, pos, yaw);
+            Box("Plate", g, Vector3.zero, new Vector3(0.62f, 0.14f, 0.02f), "Sign " + subject);
+            string label = subject.ToUpperInvariant();
+            Text("Label Front", g, new Vector3(0, 0, -0.0115f), label, 0.0075f, Color.white, 0f);
+            if (bothSides) Text("Label Back", g, new Vector3(0, 0, 0.0115f), label, 0.0075f, Color.white, 180f);
+        }
+
+        static void ChemistryProps(Transform b, float H)
+        {
+            string[] liquids = { "Liquid Blue", "Liquid Clear", "Liquid Green", "Liquid Orange", "Liquid Clear" };
+            for (int i = 0; i < 5; i++)
+                Bottle(b, $"Reagent {i}", new Vector3(-0.8f + i * 0.4f, H + 0.49f, 0), i % 2 == 0 ? "Amber Glass" : "Lab Glass", liquids[i]);
+            Beaker(b, "Beaker", new Vector3(-0.75f, H, -0.35f), 0.04f, 0.1f, "Liquid Clear");
+            Flask(b, "Conical Flask", new Vector3(-0.5f, H, -0.3f), "Liquid Blue");
+            TestTubeRack(b, "Test Tube Rack", new Vector3(0.6f, H, -0.35f));
+            // Bunsen burner under a tripod and gauze
+            var bb = Group("Bunsen Burner", b, new Vector3(0.0f, H, -0.32f));
+            Prim(PrimitiveType.Cylinder, "Base", bb, new Vector3(0, 0.01f, 0), new Vector3(0.09f, 0.01f, 0.09f), "Black Plastic");
+            Prim(PrimitiveType.Cylinder, "Barrel", bb, new Vector3(0, 0.08f, 0), new Vector3(0.022f, 0.065f, 0.022f), "Brushed Steel");
+            Prim(PrimitiveType.Cylinder, "Collar", bb, new Vector3(0, 0.035f, 0), new Vector3(0.03f, 0.01f, 0.03f), "Brass");
+            for (int i = 0; i < 3; i++)
+            {
+                float a = i * Mathf.PI * 2f / 3f;
+                Rod($"Tripod Leg {i}", bb, new Vector3(Mathf.Cos(a) * 0.11f, 0f, Mathf.Sin(a) * 0.11f), new Vector3(Mathf.Cos(a) * 0.075f, 0.2f, Mathf.Sin(a) * 0.075f), 0.004f, "Black Plastic");
+            }
+            Box("Gauze", bb, new Vector3(0, 0.202f, 0), new Vector3(0.16f, 0.004f, 0.16f), "Brushed Steel");
+            Beaker(bb, "Heated Beaker", new Vector3(0, 0.204f, 0), 0.035f, 0.09f, "Liquid Purple");
+        }
+
+        static void BiologyProps(Transform b, float H)
+        {
+            string[] liquids = { "Liquid Green", "Liquid Clear", "Liquid Green", "Liquid Clear" };
+            for (int i = 0; i < 4; i++)
+                Bottle(b, $"Specimen Jar {i}", new Vector3(-0.6f + i * 0.4f, H + 0.49f, 0), "Lab Glass", liquids[i]);
+            // compound microscope
+            var m = Group("Microscope", b, new Vector3(-0.65f, H, -0.3f));
+            Box("Base", m, new Vector3(0, 0.015f, 0), new Vector3(0.14f, 0.03f, 0.2f), "Black Plastic");
+            Box("Pillar", m, new Vector3(0, 0.13f, 0.07f), new Vector3(0.04f, 0.2f, 0.04f), "Black Plastic");
+            Box("Stage", m, new Vector3(0, 0.12f, 0.0f), new Vector3(0.12f, 0.01f, 0.11f), "Black Plastic");
+            Box("Slide On Stage", m, new Vector3(0, 0.127f, 0.0f), new Vector3(0.075f, 0.002f, 0.025f), "Lab Glass");
+            Prim(PrimitiveType.Cylinder, "Objective", m, new Vector3(0, 0.16f, 0.0f), new Vector3(0.025f, 0.02f, 0.025f), "Brushed Steel");
+            Prim(PrimitiveType.Cylinder, "Body Tube", m, new Vector3(0, 0.23f, 0.02f), new Vector3(0.035f, 0.06f, 0.035f), "White Metal", new Vector3(-20f, 0, 0));
+            Prim(PrimitiveType.Cylinder, "Eyepiece", m, new Vector3(0, 0.3f, 0.045f), new Vector3(0.025f, 0.025f, 0.025f), "Black Plastic", new Vector3(-20f, 0, 0));
+            Prim(PrimitiveType.Cylinder, "Focus Knob", m, new Vector3(0.03f, 0.1f, 0.07f), new Vector3(0.04f, 0.008f, 0.04f), "Brushed Steel", new Vector3(0, 0, 90f));
+            Prim(PrimitiveType.Sphere, "Lamp", m, new Vector3(0, 0.04f, 0.0f), new Vector3(0.03f, 0.015f, 0.03f), "Bulb Glow");
+            // petri dishes and slides
+            for (int i = 0; i < 3; i++)
+            {
+                var d = Group($"Petri Dish {i}", b, new Vector3(-0.25f + i * 0.13f, H, -0.38f));
+                Prim(PrimitiveType.Cylinder, "Dish", d, new Vector3(0, 0.008f, 0), new Vector3(0.1f, 0.008f, 0.1f), "Lab Glass");
+                Prim(PrimitiveType.Cylinder, "Agar", d, new Vector3(0, 0.005f, 0), new Vector3(0.092f, 0.004f, 0.092f), "Agar");
+            }
+            for (int i = 0; i < 3; i++)
+                Box($"Slide {i}", b, new Vector3(-0.2f + i * 0.09f, H + 0.002f, -0.22f), new Vector3(0.075f, 0.002f, 0.025f), "Lab Glass");
+            // DNA double helix model
+            var dna = Group("DNA Model", b, new Vector3(0.35f, H, -0.3f));
+            Prim(PrimitiveType.Cylinder, "Stand", dna, new Vector3(0, 0.01f, 0), new Vector3(0.1f, 0.01f, 0.1f), "Black Plastic");
+            Rod("Axis", dna, new Vector3(0, 0.02f, 0), new Vector3(0, 0.42f, 0), 0.003f, "Brushed Steel");
+            for (int i = 0; i < 16; i++)
+            {
+                float y = 0.05f + i * 0.023f, a = i * 0.55f, r = 0.04f;
+                Vector3 p1 = new Vector3(Mathf.Cos(a) * r, y, Mathf.Sin(a) * r), p2 = -new Vector3(p1.x, -y, p1.z);
+                Prim(PrimitiveType.Sphere, $"A{i}", dna, p1, Vector3.one * 0.014f, "Deep Blue");
+                Prim(PrimitiveType.Sphere, $"B{i}", dna, p2, Vector3.one * 0.014f, "Red Paint");
+                Rod($"Pair{i}", dna, p1, p2, 0.003f, i % 2 == 0 ? "Yellow Sign" : "Plant Green");
+            }
+            // potted plant
+            var pl = Group("Potted Plant", b, new Vector3(0.8f, H, -0.3f));
+            Prim(PrimitiveType.Cylinder, "Pot", pl, new Vector3(0, 0.06f, 0), new Vector3(0.12f, 0.06f, 0.12f), "Terracotta");
+            Prim(PrimitiveType.Cylinder, "Soil", pl, new Vector3(0, 0.118f, 0), new Vector3(0.105f, 0.003f, 0.105f), "Soil");
+            Rod("Stem", pl, new Vector3(0, 0.12f, 0), new Vector3(0, 0.26f, 0), 0.006f, "Plant Green");
+            for (int i = 0; i < 7; i++)
+            {
+                float a = i * 0.9f, y = 0.17f + (i % 3) * 0.04f;
+                Prim(PrimitiveType.Sphere, $"Leaf {i}", pl, new Vector3(Mathf.Cos(a) * 0.05f, y, Mathf.Sin(a) * 0.05f), new Vector3(0.07f, 0.02f, 0.04f), "Plant Green", new Vector3(0, -a * Mathf.Rad2Deg, 20f));
+            }
+        }
+
+        static void PhysicsProps(Transform b, float H)
+        {
+            // slotted masses on the shelf
+            for (int k = 0; k < 3; k++)
+            {
+                var ms = Group($"Masses {k}", b, new Vector3(-0.6f + k * 0.6f, H + 0.49f, 0));
+                for (int i = 0; i < 4; i++)
+                    Prim(PrimitiveType.Cylinder, $"Mass {i}", ms, new Vector3(0, 0.008f + i * 0.016f, 0), new Vector3(0.06f, 0.008f, 0.06f), "Brass");
+                Rod("Hanger", ms, new Vector3(0, 0, 0), new Vector3(0, 0.1f, 0), 0.003f, "Brushed Steel");
+            }
+            // simple circuit: battery, switch, bulb and wires on a board
+            var c = Group("Circuit Board", b, new Vector3(-0.6f, H, -0.3f));
+            Box("Board", c, new Vector3(0, 0.008f, 0), new Vector3(0.34f, 0.016f, 0.22f), "Rack Wood");
+            Box("Battery", c, new Vector3(-0.1f, 0.04f, 0.05f), new Vector3(0.1f, 0.05f, 0.05f), "Black Plastic");
+            Box("Battery Label", c, new Vector3(-0.1f, 0.04f, 0.0245f), new Vector3(0.08f, 0.03f, 0.001f), "Sign Physics");
+            Prim(PrimitiveType.Cylinder, "Bulb Holder", c, new Vector3(0.1f, 0.03f, 0.05f), new Vector3(0.03f, 0.014f, 0.03f), "Black Plastic");
+            Prim(PrimitiveType.Sphere, "Bulb", c, new Vector3(0.1f, 0.065f, 0.05f), new Vector3(0.035f, 0.045f, 0.035f), "Bulb Glow");
+            Box("Switch", c, new Vector3(0.0f, 0.025f, -0.06f), new Vector3(0.05f, 0.015f, 0.03f), "Light Grey");
+            Rod("Wire 1", c, new Vector3(-0.05f, 0.02f, 0.05f), new Vector3(-0.03f, 0.02f, -0.06f), 0.0025f, "Red Paint");
+            Rod("Wire 2", c, new Vector3(0.03f, 0.02f, -0.06f), new Vector3(0.1f, 0.02f, 0.03f), 0.0025f, "Red Paint");
+            Rod("Wire 3", c, new Vector3(0.1f, 0.02f, 0.07f), new Vector3(-0.15f, 0.02f, 0.07f), 0.0025f, "Black Plastic");
+            // pendulum on a retort stand
+            var p = Group("Pendulum", b, new Vector3(0.1f, H, -0.3f));
+            Box("Stand Base", p, new Vector3(0, 0.01f, 0.05f), new Vector3(0.12f, 0.02f, 0.2f), "Black Plastic");
+            Rod("Stand Rod", p, new Vector3(0, 0.02f, 0.1f), new Vector3(0, 0.45f, 0.1f), 0.006f, "Brushed Steel");
+            Rod("Arm", p, new Vector3(0, 0.42f, 0.1f), new Vector3(0, 0.42f, -0.05f), 0.004f, "Brushed Steel");
+            Rod("String", p, new Vector3(0, 0.42f, -0.05f), new Vector3(0.04f, 0.14f, -0.05f), 0.0008f, "Label Paper");
+            Prim(PrimitiveType.Sphere, "Bob", p, new Vector3(0.04f, 0.13f, -0.05f), Vector3.one * 0.035f, "Brushed Steel");
+            // glass prism and bar magnet
+            Solid("Glass Prism", b, new Vector3(0.5f, H, -0.35f), FrustumMesh(3, 0.045f, 0.045f, 0.08f), "Lab Glass", new Vector3(0, 0, 0));
+            Box("Magnet N", b, new Vector3(0.75f, H + 0.012f, -0.33f), new Vector3(0.06f, 0.024f, 0.025f), "Red Paint");
+            Box("Magnet S", b, new Vector3(0.81f, H + 0.012f, -0.33f), new Vector3(0.06f, 0.024f, 0.025f), "Deep Blue");
+        }
+
+        static void TechnologyProps(Transform b, float H)
+        {
+            // small robot car on the shelf
+            var r = Group("Robot Car", b, new Vector3(0, H + 0.49f, 0));
+            Box("Chassis", r, new Vector3(0, 0.035f, 0), new Vector3(0.18f, 0.03f, 0.12f), "PCB Teal");
+            Box("Sensor", r, new Vector3(0.09f, 0.06f, 0), new Vector3(0.02f, 0.025f, 0.06f), "Light Grey");
+            foreach (float x in new[] { -0.06f, 0.06f })
+                foreach (float z in new[] { -0.07f, 0.07f })
+                    Prim(PrimitiveType.Cylinder, "Wheel", r, new Vector3(x, 0.03f, z), new Vector3(0.06f, 0.008f, 0.06f), "Black Plastic", new Vector3(90f, 0, 0));
+            // laptop with a lit screen
+            var l = Group("Laptop", b, new Vector3(-0.55f, H, -0.32f));
+            Box("Base", l, new Vector3(0, 0.008f, 0), new Vector3(0.34f, 0.016f, 0.23f), "Laptop Grey");
+            Box("Keyboard", l, new Vector3(0, 0.0165f, -0.02f), new Vector3(0.29f, 0.001f, 0.1f), "Black Plastic");
+            var lid = Group("Lid", l, new Vector3(0, 0.016f, 0.115f));
+            lid.localRotation = Quaternion.Euler(-15f, 0, 0);
+            Box("Lid Back", lid, new Vector3(0, 0.11f, 0.004f), new Vector3(0.34f, 0.22f, 0.008f), "Laptop Grey");
+            Box("Display", lid, new Vector3(0, 0.11f, -0.0005f), new Vector3(0.31f, 0.19f, 0.001f), "Screen");
+            // Arduino, breadboard, LED and jumper wires
+            var a = Group("Arduino Kit", b, new Vector3(0.25f, H, -0.32f));
+            Box("Arduino", a, new Vector3(-0.1f, 0.004f, 0), new Vector3(0.1f, 0.008f, 0.07f), "PCB Teal");
+            Box("Chip", a, new Vector3(-0.1f, 0.011f, 0), new Vector3(0.035f, 0.006f, 0.01f), "Black Plastic");
+            Box("USB Port", a, new Vector3(-0.15f, 0.015f, 0.015f), new Vector3(0.015f, 0.012f, 0.015f), "Brushed Steel");
+            Box("Breadboard", a, new Vector3(0.08f, 0.005f, 0), new Vector3(0.16f, 0.01f, 0.055f), "Label Paper");
+            Prim(PrimitiveType.Sphere, "LED", a, new Vector3(0.08f, 0.018f, 0), Vector3.one * 0.008f, "LED Red");
+            Rod("Jumper Red", a, new Vector3(-0.06f, 0.01f, 0.02f), new Vector3(0.04f, 0.012f, 0.015f), 0.0015f, "Red Paint");
+            Rod("Jumper Black", a, new Vector3(-0.06f, 0.01f, -0.02f), new Vector3(0.04f, 0.012f, -0.015f), 0.0015f, "Black Plastic");
+            Rod("Jumper Yellow", a, new Vector3(-0.06f, 0.01f, 0.0f), new Vector3(0.06f, 0.012f, 0.0f), 0.0015f, "Yellow Sign");
+        }
+
+        static void MathsProps(Transform b, float H)
+        {
+            // geometric solids and drawing tools, with a desk sign facing the class (+Z)
+            SubjectSign(b, new Vector3(-0.3f, H + 0.07f, 0.3f), "Maths", false, 180f);
+            Box("Cube", b, new Vector3(-0.95f, H + 0.05f, -0.1f), new Vector3(0.1f, 0.1f, 0.1f), "Sign Maths");
+            Solid("Cone", b, new Vector3(-0.7f, H, -0.1f), FrustumMesh(32, 0.055f, 0f, 0.14f), "Deep Blue");
+            Prim(PrimitiveType.Sphere, "Sphere", b, new Vector3(-0.45f, H + 0.055f, -0.1f), Vector3.one * 0.11f, "Sign Engineering");
+            Solid("Square Pyramid", b, new Vector3(-0.2f, H, -0.1f), FrustumMesh(4, 0.075f, 0f, 0.12f), "Sign Biology");
+            Prim(PrimitiveType.Cylinder, "Cylinder", b, new Vector3(0.05f, H + 0.06f, -0.1f), new Vector3(0.09f, 0.06f, 0.09f), "Sign Technology");
+            Solid("Triangular Prism", b, new Vector3(0.3f, H, -0.1f), FrustumMesh(3, 0.06f, 0.06f, 0.1f), "Sign Physics");
+            Box("Ruler", b, new Vector3(-0.4f, H + 0.002f, 0.12f), new Vector3(0.3f, 0.003f, 0.035f), "Yellow Sign");
+            Solid("Protractor", b, new Vector3(0.1f, H, 0.13f), FrustumMesh(32, 0.07f, 0.07f, 0.003f), "Lab Glass");
+        }
+
+        static void BuildEngineeringCorner(Transform env)
+        {
+            // on the right end of the back counter, clear of the sink
+            const float H = 0.9f;
+            var e = Group("Engineering Station", env, new Vector3(2.25f, 0f, RoomZ - 0.33f));
+            SubjectSign(e, new Vector3(0, H + 0.5f, 0.30f), "Engineering", false, 0f);
+            // gear train on a board
+            var g = Group("Gear Model", e, new Vector3(-0.5f, H, 0.05f));
+            Box("Back Board", g, new Vector3(0, 0.17f, 0.06f), new Vector3(0.4f, 0.3f, 0.015f), "Rack Wood");
+            Box("Foot", g, new Vector3(0, 0.01f, 0.0f), new Vector3(0.4f, 0.02f, 0.14f), "Rack Wood");
+            Gear(g, new Vector3(-0.09f, 0.18f, 0.045f), 0.08f, 16, "Brass");
+            Gear(g, new Vector3(0.065f, 0.15f, 0.045f), 0.05f, 10, "Brushed Steel");
+            Gear(g, new Vector3(0.12f, 0.26f, 0.045f), 0.035f, 8, "Copper");
+            // truss bridge model
+            var br = Group("Truss Bridge", e, new Vector3(0.05f, H, -0.05f));
+            const float span = 0.5f, ht = 0.1f;
+            foreach (float z in new[] { -0.05f, 0.05f })
+            {
+                Rod("Bottom Chord", br, new Vector3(-span / 2, 0.02f, z), new Vector3(span / 2, 0.02f, z), 0.004f, "Red Paint");
+                Rod("Top Chord", br, new Vector3(-span / 2 + 0.1f, 0.02f + ht, z), new Vector3(span / 2 - 0.1f, 0.02f + ht, z), 0.004f, "Red Paint");
+                for (int i = 0; i < 5; i++)
+                {
+                    float x0 = -span / 2 + i * 0.1f, x1 = x0 + 0.1f;
+                    float y0 = (i == 0) ? 0.02f : 0.02f + ht, y1 = (i == 4) ? 0.02f : 0.02f + ht;
+                    if (i > 0 && i < 4) Rod($"Diag {i}", br, new Vector3(x0, 0.02f, z), new Vector3(x1, 0.02f + ht, z), 0.003f, "Light Grey");
+                    if (i == 0) Rod("End L", br, new Vector3(x0, 0.02f, z), new Vector3(x1, 0.02f + ht, z), 0.004f, "Red Paint");
+                    if (i == 4) Rod("End R", br, new Vector3(x0, 0.02f + ht, z), new Vector3(x1, 0.02f, z), 0.004f, "Red Paint");
+                    if (i > 0) Rod($"Post {i}", br, new Vector3(x0, 0.02f, z), new Vector3(x0, 0.02f + ht, z), 0.003f, "Light Grey");
+                }
+            }
+            Box("Deck", br, new Vector3(0, 0.02f, 0), new Vector3(span, 0.004f, 0.1f), "Rack Wood");
+            Box("Support L", br, new Vector3(-span / 2, 0.009f, 0), new Vector3(0.04f, 0.018f, 0.14f), "Light Grey");
+            Box("Support R", br, new Vector3(span / 2, 0.009f, 0), new Vector3(0.04f, 0.018f, 0.14f), "Light Grey");
+            // toolbox
+            var t = Group("Toolbox", e, new Vector3(0.55f, H, 0.0f));
+            Box("Box", t, new Vector3(0, 0.06f, 0), new Vector3(0.3f, 0.12f, 0.15f), "Red Paint");
+            Box("Lid Line", t, new Vector3(0, 0.12f, 0), new Vector3(0.305f, 0.006f, 0.155f), "Black Plastic");
+            Rod("Handle", t, new Vector3(-0.08f, 0.15f, 0), new Vector3(0.08f, 0.15f, 0), 0.008f, "Black Plastic");
+            Rod("Handle L", t, new Vector3(-0.08f, 0.12f, 0), new Vector3(-0.08f, 0.15f, 0), 0.006f, "Black Plastic");
+            Rod("Handle R", t, new Vector3(0.08f, 0.12f, 0), new Vector3(0.08f, 0.15f, 0), 0.006f, "Black Plastic");
+        }
+
+        static void Gear(Transform parent, Vector3 pos, float r, int teeth, string mat)
+        {
+            // a gear lying flat against the board (axis along Z)
+            var g = Group("Gear", parent, pos);
+            Prim(PrimitiveType.Cylinder, "Disc", g, Vector3.zero, new Vector3(r * 2f, 0.006f, r * 2f), mat, new Vector3(90f, 0, 0));
+            Prim(PrimitiveType.Cylinder, "Hub", g, new Vector3(0, 0, -0.008f), new Vector3(0.02f, 0.006f, 0.02f), "Black Plastic", new Vector3(90f, 0, 0));
+            for (int i = 0; i < teeth; i++)
+            {
+                float a = i * 360f / teeth;
+                var tooth = Prim(PrimitiveType.Cube, $"Tooth {i}", g, Quaternion.Euler(0, 0, a) * new Vector3(r + 0.006f, 0, 0), new Vector3(0.014f, 0.01f, 0.012f), mat);
+                tooth.transform.localRotation = Quaternion.Euler(0, 0, a);
+            }
+        }
+
+        static GameObject Solid(string name, Transform parent, Vector3 pos, Mesh mesh, string mat, Vector3? euler = null)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = pos;
+            if (euler.HasValue) go.transform.localRotation = Quaternion.Euler(euler.Value);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            go.AddComponent<MeshRenderer>().sharedMaterial = mats[mat];
+            return go;
+        }
+
+        /// Flat-shaded frustum standing on y = 0: sides 3 = prism, 4 + rTop 0 = pyramid, many + rTop 0 = cone.
+        static Mesh FrustumMesh(int sides, float rBottom, float rTop, float h)
+        {
+            var v = new List<Vector3>(); var n = new List<Vector3>(); var uv = new List<Vector2>(); var t = new List<int>();
+            Vector3 Ring(int i, float r, float y) { float a = (i % sides) * Mathf.PI * 2f / sides + Mathf.PI / sides; return new Vector3(Mathf.Cos(a) * r, y, Mathf.Sin(a) * r); }
+            bool smooth = sides > 12;
+            for (int i = 0; i < sides; i++)
+            {
+                Vector3 b0 = Ring(i, rBottom, 0), b1 = Ring(i + 1, rBottom, 0), t0 = Ring(i, rTop, h), t1 = Ring(i + 1, rTop, h);
+                Vector3 fn = Vector3.Cross(t0 - b0, b1 - b0).normalized;
+                if (fn.sqrMagnitude < 0.5f) fn = Vector3.Cross(t1 - b1, b1 - b0).normalized;
+                int s = v.Count;
+                v.AddRange(new[] { b0, t0, t1, b1 });
+                for (int k = 0; k < 4; k++)
+                {
+                    Vector3 p = v[s + k];
+                    n.Add(smooth ? new Vector3(p.x, (rBottom - rTop) / Mathf.Max(h, 1e-4f) * rBottom, p.z).normalized : fn);
+                }
+                uv.AddRange(new[] { new Vector2(0, 0), new Vector2(0, 1), new Vector2(1, 1), new Vector2(1, 0) });
+                t.AddRange(new[] { s, s + 1, s + 2, s, s + 2, s + 3 });
+            }
+            void Cap(float r, float y, bool up)
+            {
+                if (r <= 0f) return;
+                int c = v.Count; v.Add(new Vector3(0, y, 0)); n.Add(up ? Vector3.up : Vector3.down); uv.Add(new Vector2(0.5f, 0.5f));
+                for (int i = 0; i < sides; i++) { v.Add(Ring(i, r, y)); n.Add(up ? Vector3.up : Vector3.down); uv.Add(Vector2.zero); }
+                for (int i = 0; i < sides; i++)
+                {
+                    int a = c + 1 + i, b = c + 1 + (i + 1) % sides;
+                    if (up) t.AddRange(new[] { c, b, a }); else t.AddRange(new[] { c, a, b });
+                }
+            }
+            Cap(rBottom, 0f, false);
+            Cap(rTop, h, true);
+            var mesh = new Mesh { name = $"Frustum{sides}" };
+            mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetUVs(0, uv); mesh.SetTriangles(t, 0);
+            mesh.RecalculateBounds(); mesh.RecalculateTangents();
+            meshes.Add(mesh);
+            return mesh;
+        }
 
         static void Beaker(Transform parent, string name, Vector3 basePos, float r, float h, string liquid)
         {
@@ -849,7 +1154,7 @@ namespace VirtualLab.EditorTools
             vol.sharedProfile = profile;
         }
 
-        static GameObject SetupCamera(Transform env, Transform studentBench, Transform teacherBench)
+        static GameObject SetupCamera(Transform env, List<Transform> benches, Transform teacherBench)
         {
             var cam = Camera.main;
             cam.nearClipPlane = 0.02f;
@@ -873,11 +1178,15 @@ namespace VirtualLab.EditorTools
             views.cameraController = controller;
             views.views = new[]
             {
-                new LabViewPoints.View { name = "Whole lab",      focus = P("View Whole Lab", new Vector3(-0.5f, 1.0f, 0.6f)), distance = 6.0f, pitch = 20f, yaw = -40f },
-                new LabViewPoints.View { name = "Student bench",  focus = P("View Student Bench", studentBench.position + new Vector3(0, 1.0f, 0)), distance = 2.2f, pitch = 28f, yaw = 0f },
-                new LabViewPoints.View { name = "Teacher's bench", focus = P("View Teacher Bench", teacherBench.position + new Vector3(0, 1.05f, 0)), distance = 2.4f, pitch = 18f, yaw = 180f },
-                new LabViewPoints.View { name = "Sink & shelves", focus = P("View Sink", new Vector3(-1.0f, 1.45f, 3.6f)), distance = 2.4f, pitch = 12f, yaw = 0f },
-                new LabViewPoints.View { name = "Fume hood",      focus = P("View Fume Hood", new Vector3(4.05f, 1.35f, 3.5f)), distance = 2.4f, pitch = 10f, yaw = 15f },
+                new LabViewPoints.View { name = "Whole lab",   focus = P("View Whole Lab", new Vector3(-0.5f, 1.0f, 0.6f)), distance = 6.0f, pitch = 20f, yaw = -40f },
+                new LabViewPoints.View { name = "Boards",      focus = P("View Boards", new Vector3(0f, 1.6f, -RoomZ)), distance = 4.3f, pitch = 2f, yaw = 180f },
+                new LabViewPoints.View { name = "Chemistry",   focus = P("View Chemistry", benches[3].position + new Vector3(0, 1.0f, 0)), distance = 2.2f, pitch = 28f, yaw = 0f },
+                new LabViewPoints.View { name = "Biology",     focus = P("View Biology", benches[2].position + new Vector3(0, 1.0f, 0)), distance = 2.2f, pitch = 28f, yaw = 0f },
+                new LabViewPoints.View { name = "Physics",     focus = P("View Physics", benches[0].position + new Vector3(0, 1.0f, 0)), distance = 2.2f, pitch = 28f, yaw = 0f },
+                new LabViewPoints.View { name = "Technology",  focus = P("View Technology", benches[1].position + new Vector3(0, 1.0f, 0)), distance = 2.2f, pitch = 28f, yaw = 0f },
+                new LabViewPoints.View { name = "Engineering", focus = P("View Engineering", new Vector3(2.25f, 1.1f, RoomZ - 0.3f)), distance = 1.9f, pitch = 18f, yaw = 0f },
+                new LabViewPoints.View { name = "Maths",       focus = P("View Maths", teacherBench.position + new Vector3(0, 1.05f, 0)), distance = 2.4f, pitch = 18f, yaw = 180f },
+                new LabViewPoints.View { name = "Fume hood",   focus = P("View Fume Hood", new Vector3(4.05f, 1.35f, 3.5f)), distance = 2.4f, pitch = 10f, yaw = 15f },
             };
             controller.focus = views.views[0].focus;
             controller.distance = views.views[0].distance;

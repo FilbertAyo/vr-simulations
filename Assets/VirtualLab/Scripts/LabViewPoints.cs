@@ -45,7 +45,8 @@ namespace VirtualLab
             if (!showButtons || views.Length == 0) return;
             if (button == null) button = new GUIStyle(GUI.skin.button) { fontSize = 14 };
 
-            float w = 150f, h = 32f, gap = 6f;
+            float gap = 6f, h = 32f;
+            float w = Mathf.Min(150f, (Screen.width - 20f - gap * (views.Length - 1)) / views.Length);
             float total = views.Length * w + (views.Length - 1) * gap;
             float x = (Screen.width - total) * 0.5f;
             for (int i = 0; i < views.Length; i++)
