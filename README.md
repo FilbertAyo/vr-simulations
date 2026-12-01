@@ -1,6 +1,6 @@
 # Adilisha Simulations
 
-Unity 6 (6000.2.14f1, URP) project that produces one WebGL build **per
+Unity 6 (6000.6.8f1, URP) project that produces one WebGL build **per
 experiment**, hosted at `lab.adilishastemlabs.com`. The main Laravel app at
 `adilishastemlabs.com` owns users, access, and catalog; it opens each
 experiment via its URL.
@@ -44,7 +44,7 @@ and [CONVENTIONS.md](CONVENTIONS.md).
 
 ## First-time setup
 
-1. Install **Unity 6000.2.14f1** via Unity Hub (matches
+1. Install **Unity 6000.6.8f1** via Unity Hub (matches
    [ProjectSettings/ProjectVersion.txt](ProjectSettings/ProjectVersion.txt)).
 2. In Unity Hub, add the **WebGL Build Support** module for that editor.
 3. Open this folder in Unity Hub. First open compiles all asmdefs; wait for
