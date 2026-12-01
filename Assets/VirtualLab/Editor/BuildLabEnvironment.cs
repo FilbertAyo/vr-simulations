@@ -258,6 +258,7 @@ namespace VirtualLab.EditorTools
             Plain("Plant Green", new Color(0.16f, 0.45f, 0.14f), 0f, 0.35f);
             Plain("Terracotta", new Color(0.62f, 0.3f, 0.17f), 0f, 0.25f);
             Plain("Soil", new Color(0.18f, 0.12f, 0.07f), 0f, 0.1f);
+            Plain("Bone", new Color(0.93f, 0.9f, 0.8f), 0f, 0.35f);
             Plain("Agar", new Color(0.86f, 0.78f, 0.45f), 0f, 0.6f);
             Plain("PCB Teal", new Color(0.0f, 0.42f, 0.55f), 0f, 0.55f);
             Plain("PCB Green", new Color(0.04f, 0.33f, 0.15f), 0f, 0.55f);
@@ -834,7 +835,8 @@ namespace VirtualLab.EditorTools
                 Rod($"Pair{i}", dna, p1, p2, 0.003f, i % 2 == 0 ? "Yellow Sign" : "Plant Green");
             }
             // potted plant
-            var pl = Group("Potted Plant", b, new Vector3(0.8f, H, -0.3f));
+            Skeleton(b, new Vector3(1.03f, H, -0.3f));
+            var pl = Group("Potted Plant", b, new Vector3(0.75f, H, -0.3f));
             Prim(PrimitiveType.Cylinder, "Pot", pl, new Vector3(0, 0.06f, 0), new Vector3(0.12f, 0.06f, 0.12f), "Terracotta");
             Prim(PrimitiveType.Cylinder, "Soil", pl, new Vector3(0, 0.118f, 0), new Vector3(0.105f, 0.003f, 0.105f), "Soil");
             Rod("Stem", pl, new Vector3(0, 0.12f, 0), new Vector3(0, 0.26f, 0), 0.006f, "Plant Green");
@@ -843,6 +845,61 @@ namespace VirtualLab.EditorTools
                 float a = i * 0.9f, y = 0.17f + (i % 3) * 0.04f;
                 Prim(PrimitiveType.Sphere, $"Leaf {i}", pl, new Vector3(Mathf.Cos(a) * 0.05f, y, Mathf.Sin(a) * 0.05f), new Vector3(0.07f, 0.02f, 0.04f), "Plant Green", new Vector3(0, -a * Mathf.Rad2Deg, 20f));
             }
+        }
+
+        /// Small human skeleton model (about 48 cm) on a stand, facing the front (-Z).
+        static void Skeleton(Transform parent, Vector3 basePos)
+        {
+            var k = Group("Skeleton Model", parent, basePos);
+            const string B = "Bone";
+            Prim(PrimitiveType.Cylinder, "Stand Base", k, new Vector3(0, 0.01f, 0), new Vector3(0.13f, 0.01f, 0.13f), "Black Plastic");
+            Rod("Stand Pole", k, new Vector3(0, 0.02f, 0.05f), new Vector3(0, 0.46f, 0.05f), 0.004f, "Brushed Steel");
+            Rod("Stand Hook", k, new Vector3(0, 0.46f, 0.05f), new Vector3(0, 0.46f, 0.02f), 0.003f, "Brushed Steel");
+            // head
+            Prim(PrimitiveType.Sphere, "Skull", k, new Vector3(0, 0.445f, 0), new Vector3(0.055f, 0.065f, 0.065f), B);
+            Prim(PrimitiveType.Sphere, "Jaw", k, new Vector3(0, 0.41f, -0.012f), new Vector3(0.04f, 0.022f, 0.04f), B);
+            foreach (float x in new[] { -0.012f, 0.012f })
+                Prim(PrimitiveType.Sphere, "Eye Socket", k, new Vector3(x, 0.448f, -0.029f), new Vector3(0.014f, 0.012f, 0.008f), "Black Plastic");
+            // spine
+            Rod("Spine", k, new Vector3(0, 0.395f, 0.01f), new Vector3(0, 0.235f, 0.01f), 0.005f, B);
+            for (int i = 0; i < 8; i++)
+                Prim(PrimitiveType.Cylinder, $"Vertebra {i}", k, new Vector3(0, 0.385f - i * 0.02f, 0.012f), new Vector3(0.016f, 0.004f, 0.014f), B);
+            // rib cage: half rings from spine to sternum on each side
+            for (int r = 0; r < 5; r++)
+            {
+                float y = 0.36f - r * 0.017f, rx = 0.036f - r * 0.001f, rz = 0.024f;
+                foreach (float side in new[] { -1f, 1f })
+                {
+                    Vector3 prev = new Vector3(0, y, 0.01f);
+                    for (int sgm = 1; sgm <= 6; sgm++)
+                    {
+                        float a = Mathf.PI * sgm / 6f;            // 0 at back, PI at front
+                        var pt = new Vector3(side * Mathf.Sin(a) * rx, y - Mathf.Sin(a * 0.5f) * 0.008f, Mathf.Cos(a) * rz - 0.005f);
+                        Rod($"Rib {r}{side}{sgm}", k, prev, pt, 0.0022f, B);
+                        prev = pt;
+                    }
+                }
+            }
+            Rod("Sternum", k, new Vector3(0, 0.37f, -0.03f), new Vector3(0, 0.29f, -0.03f), 0.004f, B);
+            // shoulders and arms
+            foreach (float s in new[] { -1f, 1f })
+            {
+                Rod("Clavicle", k, new Vector3(0, 0.375f, -0.02f), new Vector3(s * 0.05f, 0.378f, 0f), 0.003f, B);
+                Prim(PrimitiveType.Sphere, "Shoulder", k, new Vector3(s * 0.052f, 0.372f, 0f), Vector3.one * 0.013f, B);
+                Rod("Humerus", k, new Vector3(s * 0.053f, 0.37f, 0f), new Vector3(s * 0.06f, 0.29f, 0f), 0.004f, B);
+                Prim(PrimitiveType.Sphere, "Elbow", k, new Vector3(s * 0.06f, 0.29f, 0f), Vector3.one * 0.01f, B);
+                Rod("Radius", k, new Vector3(s * 0.058f, 0.29f, -0.003f), new Vector3(s * 0.064f, 0.215f, -0.008f), 0.0025f, B);
+                Rod("Ulna", k, new Vector3(s * 0.063f, 0.29f, 0.003f), new Vector3(s * 0.068f, 0.215f, -0.002f), 0.0025f, B);
+                Prim(PrimitiveType.Sphere, "Hand", k, new Vector3(s * 0.067f, 0.2f, -0.005f), new Vector3(0.012f, 0.025f, 0.008f), B);
+                // legs
+                Prim(PrimitiveType.Sphere, "Hip", k, new Vector3(s * 0.028f, 0.222f, 0.005f), Vector3.one * 0.012f, B);
+                Rod("Femur", k, new Vector3(s * 0.028f, 0.22f, 0.005f), new Vector3(s * 0.024f, 0.125f, 0f), 0.0045f, B);
+                Prim(PrimitiveType.Sphere, "Knee", k, new Vector3(s * 0.024f, 0.123f, -0.002f), Vector3.one * 0.012f, B);
+                Rod("Tibia", k, new Vector3(s * 0.024f, 0.12f, 0f), new Vector3(s * 0.025f, 0.035f, 0.002f), 0.0038f, B);
+                Rod("Fibula", k, new Vector3(s * 0.031f, 0.115f, 0.004f), new Vector3(s * 0.031f, 0.04f, 0.004f), 0.002f, B);
+                Box("Foot", k, new Vector3(s * 0.026f, 0.027f, -0.01f), new Vector3(0.018f, 0.012f, 0.04f), B);
+            }
+            Prim(PrimitiveType.Sphere, "Pelvis", k, new Vector3(0, 0.235f, 0.008f), new Vector3(0.075f, 0.035f, 0.04f), B);
         }
 
         static void PhysicsProps(Transform b, float H)
