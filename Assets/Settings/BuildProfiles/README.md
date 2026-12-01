@@ -20,7 +20,7 @@ If you want the visual `File > Build Profiles` window instead:
 2. Click **+ Add Build Profile** > **WebGL**.
 3. Save it here as `Lab.asset`.
 4. In the profile:
-   - **Scene List**: only `Assets/LabEnvironment/Scenes/Lab.unity`
+   - **Scene List**: only `Assets/VirtualLab/Scenes/LabEnvironment.unity`
    - **Player Settings > Publishing Settings > Compression**: `Disabled` for
      the first local run (so Python's simple HTTP server can serve it);
      switch to `Brotli` for production.

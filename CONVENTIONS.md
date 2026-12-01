@@ -23,7 +23,7 @@ The **slug is the source of truth**. It appears in:
 - Anything used by **only one** experiment lives inside that experiment's
   folder (`Assets/Simulations/<Name>/...`).
 - Anything used by **two or more** experiments moves to `Assets/_Shared/...`.
-- Anything used only by the lab shell lives in `Assets/LabEnvironment/...`.
+- Anything used only by the lab shell lives in `Assets/VirtualLab/...`.
 
 Do not shortcut. It is cheaper to move an asset up later than to untangle a
 shared folder that quietly grew per-experiment content.

@@ -25,10 +25,10 @@ Assets/
       Navigation/     # ExperimentRegistry, ExperimentLauncher
       Loading/        # shared loading screen
       Editor/         # menu-driven builder (Adilisha > Build > ...)
-  LabEnvironment/     # the walkable Adilisha lab (its own WebGL build)
-    Scenes/Lab.unity
-    Scripts/          # LabPlayer, Station
-    Prefabs/          # LabPlayer.prefab, Stations/Station.prefab
+  VirtualLab/         # generated science lab and experiment controls
+    Editor/           # lab environment and experiment scene builders
+    Scripts/          # circuit, reaction, camera, and experiment logic
+    Textures/         # CC0 environment materials and sky
   Simulations/
     BuildCircuit/     # first experiment (its own WebGL build)
     _Template/        # copy-me starter for the next experiment
@@ -37,7 +37,7 @@ Assets/
 Builds/               # gitignored; WebGL output lands here
 ```
 
-See [Assets/LabEnvironment/README.md](Assets/LabEnvironment/README.md),
+See [Assets/VirtualLab/README.txt](Assets/VirtualLab/README.txt),
 [Assets/Simulations/BuildCircuit/README.md](Assets/Simulations/BuildCircuit/README.md),
 [Assets/Simulations/_Template/README.md](Assets/Simulations/_Template/README.md),
 and [CONVENTIONS.md](CONVENTIONS.md).
@@ -49,9 +49,10 @@ and [CONVENTIONS.md](CONVENTIONS.md).
 2. In Unity Hub, add the **WebGL Build Support** module for that editor.
 3. Open this folder in Unity Hub. First open compiles all asmdefs; wait for
    the spinner to finish.
-4. **Adilisha > Lab > Build Walkable Lab** (creates floor, walls, logo, player,
-   and two stations in `Lab.unity`).
-5. Press **Play**. W/S walk, A/D turn, E uses a nearby station.
+4. **Tools > Virtual Lab > Build Lab Environment** (generates and saves
+   `Assets/VirtualLab/Scenes/LabEnvironment.unity`).
+5. Press **Play**. Use the view buttons to switch around the lab; hold the
+   right mouse button and drag to rotate, and scroll to zoom.
 
 ## One-time WebGL settings
 

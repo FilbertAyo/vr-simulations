@@ -28,7 +28,7 @@ namespace Adilisha.Shared.Editor
 
         private static readonly Experiment[] Experiments =
         {
-            new("lab",           "Assets/LabEnvironment/Scenes/Lab.unity"),
+            new("lab",           "Assets/VirtualLab/Scenes/LabEnvironment.unity"),
             new("build-circuit", "Assets/Simulations/BuildCircuit/Scenes/BuildCircuit.unity"),
         };
 

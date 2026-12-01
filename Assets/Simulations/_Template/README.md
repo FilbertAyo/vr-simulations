@@ -14,7 +14,7 @@ then rename it and edit the values below.
 4. Add your scene as `Scenes/<PascalName>.unity`.
 5. Register the experiment slug and URL in
    `Assets/_Shared/Scripts/Navigation/ExperimentRegistry.cs`.
-6. Add a station instance in `Assets/LabEnvironment/Scenes/Lab.unity` and set
+6. Add a station instance in `Assets/VirtualLab/Scenes/LabEnvironment.unity` and set
    its `slug` field to the new slug.
 7. Create a matching Build Profile at
    `Assets/Settings/BuildProfiles/<PascalName>.asset` (see repository `README.md`).
