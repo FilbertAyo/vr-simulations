@@ -245,6 +245,8 @@ namespace VirtualLab.EditorTools
             mats["Adilisha Board Logo"] = BoardArtMaterial(BoardLogoPath, BoardLogoMaterialPath);
             mats["Periodic Table Board"] = BoardArtMaterial(PeriodicTablePath, PeriodicTableMaterialPath);
             mats["Maths Board"] = BoardArtMaterial(MathsBoardPath, MathsBoardMaterialPath);
+            foreach (var subj in new[] { "Chemistry", "Biology", "Physics", "Technology", "Engineering", "Maths" })
+                mats["Sign Art " + subj] = BoardArtMaterial($"{TexFolder}/Sign_{subj}.png", $"{MatFolder}/Sign_{subj}.mat");
 
             // STEM subject colours (signs) and props
             Plain("Sign Chemistry", new Color(0.05f, 0.42f, 0.72f), 0f, 0.4f);
@@ -747,14 +749,29 @@ namespace VirtualLab.EditorTools
         // STEM subject stations
         // =====================================================================
 
-        /// Coloured subject sign. A TextMesh at yaw 0 reads from the -Z side, at yaw 180 from the +Z side.
+        /// Coloured subject sign: a plate with the printed label (Textures/Sign_<Subject>.png) on one or both faces.
+        /// The label is a picture, not 3D text, so it never shows through from the other side.
         static void SubjectSign(Transform parent, Vector3 pos, string subject, bool bothSides, float yaw = 0f)
         {
             var g = Group(subject + " Sign", parent, pos, yaw);
             Box("Plate", g, Vector3.zero, new Vector3(0.62f, 0.14f, 0.02f), "Sign " + subject);
-            string label = subject.ToUpperInvariant();
-            Text("Label Front", g, new Vector3(0, 0, -0.0115f), label, 0.0075f, Color.white, 0f);
-            if (bothSides) Text("Label Back", g, new Vector3(0, 0, 0.0115f), label, 0.0075f, Color.white, 180f);
+            var art = mats["Sign Art " + subject];
+            SignFace("Label Front", g, new Vector3(0, 0, -0.0105f), 0f, art);      // read from -Z
+            if (bothSides) SignFace("Label Back", g, new Vector3(0, 0, 0.0105f), 180f, art); // read from +Z
+        }
+
+        static void SignFace(string name, Transform parent, Vector3 pos, float yaw, Material mat)
+        {
+            var q = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            q.name = name;
+            q.transform.SetParent(parent, false);
+            q.transform.localPosition = pos;
+            q.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
+            q.transform.localScale = new Vector3(0.61f, 0.138f, 1f);
+            var r = q.GetComponent<MeshRenderer>();
+            r.sharedMaterial = mat;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            Object.DestroyImmediate(q.GetComponent<Collider>());
         }
 
         static void ChemistryProps(Transform b, float H)
