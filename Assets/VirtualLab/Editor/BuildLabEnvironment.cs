@@ -22,8 +22,11 @@ namespace VirtualLab.EditorTools
         const string MatFolder = Root + "/Materials/Environment";
         const string GenFolder = Root + "/Generated";
         const string ScenePath = Root + "/Scenes/LabEnvironment.unity";
-        // whiteboard artwork: Adilisha STEM Labs logo + "Periodic Table of the Elements" (4096 x 1536, matches the 3.2 x 1.2 m board)
-        const string BoardLogoPath = TexFolder + "/Whiteboard_PeriodicTable.png";
+        // large whiteboard: Adilisha STEM Labs logo filling the board (4096 x 1536, matches the 3.2 x 1.2 m board)
+        const string BoardLogoPath = TexFolder + "/Whiteboard_Adilisha.png";
+        // small board beside it: periodic table (3072 x 2048, matches the 1.2 x 0.8 m board)
+        const string PeriodicTablePath = TexFolder + "/SmallBoard_PeriodicTable.png";
+        const string PeriodicTableMaterialPath = MatFolder + "/Periodic_Table_Board.mat";
         const string BoardLogoMaterialPath = MatFolder + "/Adilisha_Board_Logo.mat";
 
         // room size
@@ -234,36 +237,8 @@ namespace VirtualLab.EditorTools
             Plain("Sink Basin", new Color(0.55f, 0.56f, 0.58f), 1f, 0.75f);
             Plain("Hood Interior", new Color(0.7f, 0.72f, 0.72f), 0f, 0.4f);
 
-            // make sure the board artwork imports sharp (full 4096 size, high quality, mipmaps for distance)
-            if (AssetImporter.GetAtPath(BoardLogoPath) is TextureImporter boardImporter)
-            {
-                bool changed = false;
-                if (boardImporter.maxTextureSize < 4096) { boardImporter.maxTextureSize = 4096; changed = true; }
-                if (boardImporter.textureCompression != TextureImporterCompression.CompressedHQ) { boardImporter.textureCompression = TextureImporterCompression.CompressedHQ; changed = true; }
-                if (!boardImporter.mipmapEnabled) { boardImporter.mipmapEnabled = true; changed = true; }
-                if (boardImporter.anisoLevel < 8) { boardImporter.anisoLevel = 8; changed = true; }
-                if (boardImporter.wrapMode != TextureWrapMode.Clamp) { boardImporter.wrapMode = TextureWrapMode.Clamp; changed = true; }
-                if (changed) boardImporter.SaveAndReimport();
-            }
-            var logoTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(BoardLogoPath);
-            if (logoTexture == null)
-                throw new System.InvalidOperationException($"Board artwork not found at {BoardLogoPath}.");
-            var logoShader = Shader.Find("Universal Render Pipeline/Lit");
-            if (logoShader == null)
-                throw new System.InvalidOperationException("Universal Render Pipeline/Lit shader not found.");
-            var logoMaterial = AssetDatabase.LoadAssetAtPath<Material>(BoardLogoMaterialPath);
-            if (logoMaterial == null)
-            {
-                logoMaterial = new Material(logoShader);
-                AssetDatabase.CreateAsset(logoMaterial, BoardLogoMaterialPath);
-            }
-            logoMaterial.shader = logoShader;
-            logoMaterial.SetTexture("_BaseMap", logoTexture);
-            logoMaterial.SetColor("_BaseColor", Color.white);
-            logoMaterial.SetFloat("_Metallic", 0f);
-            logoMaterial.SetFloat("_Smoothness", 0.75f); // glossy like a real whiteboard
-            mats["Adilisha Board Logo"] = logoMaterial;
-            EditorUtility.SetDirty(logoMaterial);
+            mats["Adilisha Board Logo"] = BoardArtMaterial(BoardLogoPath, BoardLogoMaterialPath);
+            mats["Periodic Table Board"] = BoardArtMaterial(PeriodicTablePath, PeriodicTableMaterialPath);
 
             Glass("Window Glass", new Color(0.85f, 0.93f, 0.97f, 0.12f));
             Glass("Lab Glass", new Color(0.9f, 0.96f, 0.98f, 0.2f));
@@ -477,6 +452,40 @@ namespace VirtualLab.EditorTools
             Text("Sign Text", w, new Vector3(RoomX - 0.02f, 1.7f, 0.5f), "LAB SAFETY\n\nWear goggles\nNo food or drink\nReport spills\nWash hands", 0.0045f, Color.black, 90f);
         }
 
+        /// Glossy whiteboard material showing a picture; makes sure the picture imports sharp.
+        static Material BoardArtMaterial(string texPath, string matPath)
+        {
+            if (AssetImporter.GetAtPath(texPath) is TextureImporter imp)
+            {
+                bool changed = false;
+                if (imp.maxTextureSize < 4096) { imp.maxTextureSize = 4096; changed = true; }
+                if (imp.textureCompression != TextureImporterCompression.CompressedHQ) { imp.textureCompression = TextureImporterCompression.CompressedHQ; changed = true; }
+                if (!imp.mipmapEnabled) { imp.mipmapEnabled = true; changed = true; }
+                if (imp.anisoLevel < 8) { imp.anisoLevel = 8; changed = true; }
+                if (imp.wrapMode != TextureWrapMode.Clamp) { imp.wrapMode = TextureWrapMode.Clamp; changed = true; }
+                if (changed) imp.SaveAndReimport();
+            }
+            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(texPath);
+            if (tex == null)
+                throw new System.InvalidOperationException($"Board picture not found at {texPath}.");
+            var shader = Shader.Find("Universal Render Pipeline/Lit");
+            if (shader == null)
+                throw new System.InvalidOperationException("Universal Render Pipeline/Lit shader not found.");
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(matPath);
+            if (mat == null)
+            {
+                mat = new Material(shader);
+                AssetDatabase.CreateAsset(mat, matPath);
+            }
+            mat.shader = shader;
+            mat.SetTexture("_BaseMap", tex);
+            mat.SetColor("_BaseColor", Color.white);
+            mat.SetFloat("_Metallic", 0f);
+            mat.SetFloat("_Smoothness", 0.75f);
+            EditorUtility.SetDirty(mat);
+            return mat;
+        }
+
         static void BuildFrontWall(Transform env)
         {
             // whiteboard on the front wall (z = -4), facing into the room
@@ -487,20 +496,31 @@ namespace VirtualLab.EditorTools
             Box("Board Frame L", fw, new Vector3(-1.615f, 1.6f, 0.02f), new Vector3(0.03f, 1.26f, 0.03f), "Window Frame");
             Box("Board Frame R", fw, new Vector3(1.615f, 1.6f, 0.02f), new Vector3(0.03f, 1.26f, 0.03f), "Window Frame");
             Box("Pen Tray", fw, new Vector3(0, 0.96f, 0.06f), new Vector3(1.2f, 0.02f, 0.08f), "Window Frame");
-            // board artwork (logo + periodic table) covers the whiteboard face.
-            // A Quad's visible side faces -Z, so turn it 180 degrees to face into the room (+Z).
-            var boardArt = GameObject.CreatePrimitive(PrimitiveType.Quad);
-            boardArt.name = "Board Periodic Table";
-            boardArt.transform.SetParent(fw, false);
-            boardArt.transform.localPosition = new Vector3(0, 1.6f, 0.027f);
-            boardArt.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
-            boardArt.transform.localScale = new Vector3(3.16f, 1.185f, 1f);
-            boardArt.GetComponent<MeshRenderer>().sharedMaterial = mats["Adilisha Board Logo"];
-            boardArt.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            Object.DestroyImmediate(boardArt.GetComponent<Collider>());
-            // reaction poster beside the board
-            Box("Poster", fw, new Vector3(-3.4f, 1.7f, 0.01f), new Vector3(1.2f, 0.8f, 0.01f), "Label Paper");
-            Text("Poster Text", fw, new Vector3(-3.4f, 1.7f, 0.02f), "RATE OF REACTION\n\nNa\u2082S\u2082O\u2083 + 2HCl \u2192\n2NaCl + S + SO\u2082 + H\u2082O", 0.006f, new Color(0.15f, 0.15f, 0.15f), 180f);
+            // large board: Adilisha STEM Labs logo across the whole board
+            BoardArt("Board Adilisha Logo", fw, new Vector3(0, 1.6f, 0.027f), new Vector2(3.16f, 1.185f), mats["Adilisha Board Logo"]);
+
+            // small board beside it: periodic table, with a frame like the big board
+            Box("Periodic Table Board", fw, new Vector3(-3.4f, 1.7f, 0.015f), new Vector3(1.2f, 0.8f, 0.02f), "Whiteboard");
+            Box("PT Frame Top", fw, new Vector3(-3.4f, 2.115f, 0.02f), new Vector3(1.25f, 0.03f, 0.03f), "Window Frame");
+            Box("PT Frame Bottom", fw, new Vector3(-3.4f, 1.285f, 0.02f), new Vector3(1.25f, 0.03f, 0.03f), "Window Frame");
+            Box("PT Frame L", fw, new Vector3(-4.015f, 1.7f, 0.02f), new Vector3(0.03f, 0.86f, 0.03f), "Window Frame");
+            Box("PT Frame R", fw, new Vector3(-2.785f, 1.7f, 0.02f), new Vector3(0.03f, 0.86f, 0.03f), "Window Frame");
+            BoardArt("Board Periodic Table", fw, new Vector3(-3.4f, 1.7f, 0.027f), new Vector2(1.185f, 0.79f), mats["Periodic Table Board"]);
+        }
+
+        /// A picture laid on a board face. A Quad's visible side faces -Z, so it is turned 180 degrees to face into the room (+Z).
+        static void BoardArt(string name, Transform parent, Vector3 pos, Vector2 size, Material mat)
+        {
+            var q = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            q.name = name;
+            q.transform.SetParent(parent, false);
+            q.transform.localPosition = pos;
+            q.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+            q.transform.localScale = new Vector3(size.x, size.y, 1f);
+            var r = q.GetComponent<MeshRenderer>();
+            r.sharedMaterial = mat;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            Object.DestroyImmediate(q.GetComponent<Collider>());
         }
 
         // =====================================================================
