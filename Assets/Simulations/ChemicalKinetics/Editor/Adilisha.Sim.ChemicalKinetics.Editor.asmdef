@@ -1,0 +1,19 @@
+{
+    "name": "Adilisha.Sim.ChemicalKinetics.Editor",
+    "rootNamespace": "Adilisha.Sim.ChemicalKinetics.Editor",
+    "references": [
+        "Adilisha.Shared",
+        "Adilisha.Sim.ChemicalKinetics"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -30,6 +30,7 @@ namespace Adilisha.Shared.Editor
         {
             new("lab",           "Assets/VirtualLab/Scenes/LabEnvironment.unity"),
             new("build-circuit", "Assets/Simulations/BuildCircuit/Scenes/BuildCircuit.unity"),
+            new("chemical-kinetics", "Assets/Simulations/ChemicalKinetics/Scenes/ChemicalKinetics.unity"),
         };
 
         [MenuItem("Adilisha/Build/Lab (WebGL)")]
@@ -37,6 +38,9 @@ namespace Adilisha.Shared.Editor
 
         [MenuItem("Adilisha/Build/Build-Circuit (WebGL)")]
         public static void BuildBuildCircuit() => BuildOne("build-circuit");
+
+        [MenuItem("Adilisha/Build/Chemical-Kinetics (WebGL)")]
+        public static void BuildChemicalKinetics() => BuildOne("chemical-kinetics");
 
         [MenuItem("Adilisha/Build/All WebGL")]
         public static void BuildAll()

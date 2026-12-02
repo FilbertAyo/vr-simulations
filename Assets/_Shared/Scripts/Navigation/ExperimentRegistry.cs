@@ -17,6 +17,7 @@ namespace Adilisha.Shared.Navigation
         {
             { "lab",           "http://localhost:8090/" },
             { "build-circuit", "http://localhost:8091/" },
+            { "chemical-kinetics", "http://localhost:8092/" },
         };
 
         private const string ProdBaseUrl = "https://lab.adilishastemlabs.com/sims/";

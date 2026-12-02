@@ -2,5 +2,7 @@
   <Project Path="Assembly-CSharp.csproj" />
   <Project Path="Adilisha.Shared.csproj" />
   <Project Path="Assembly-CSharp-Editor.csproj" />
+  <Project Path="Adilisha.Sim.ChemicalKinetics.csproj" />
   <Project Path="Adilisha.Shared.Editor.csproj" />
+  <Project Path="Adilisha.Sim.ChemicalKinetics.Editor.csproj" />
 </Solution>

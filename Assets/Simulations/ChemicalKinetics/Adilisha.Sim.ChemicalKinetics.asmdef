@@ -1,0 +1,16 @@
+{
+    "name": "Adilisha.Sim.ChemicalKinetics",
+    "rootNamespace": "Adilisha.Sim.ChemicalKinetics",
+    "references": [
+        "Adilisha.Shared"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
