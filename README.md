@@ -31,7 +31,7 @@ Assets/
     Textures/         # CC0 environment materials and sky
   Simulations/
     BuildCircuit/     # first experiment (its own WebGL build)
-    ChemicalKinetics/ # outdoor disappearing-cross chemical kinetics practical
+    ChemicalKinetics/ # indoor laboratory disappearing-cross practical
     _Template/        # copy-me starter for the next experiment
   Settings/
     BuildProfiles/    # optional Unity 6 Build Profile assets
@@ -89,14 +89,18 @@ Two supported paths.
 
 Repeat with **Adilisha > Build > Lab (WebGL)** on port 8090 to walk the lab.
 
-### Chemical kinetics field practical
+### Chemical kinetics laboratory practical
 
-1. Select **Adilisha > Scenes > Build Chemical Kinetics Field Lab** to generate
-   the outdoor field-station scene.
+1. Select **Adilisha > Scenes > Build Chemical Kinetics Lab** to generate
+   the one-bench practical using the indoor teaching-laboratory layout, with
+   the rear counter simplified to its sink and cabinets and a visible set of
+   practical apparatus.
 2. Open `Assets/Simulations/ChemicalKinetics/Scenes/ChemicalKinetics.unity`
    and press **Play**.
-3. Use the controls to vary thiosulphate concentration and temperature, start
-   the reaction, and copy recorded results into a spreadsheet.
+3. Use the mouse to drag reagents into the measuring cylinders and transfer
+   measured solutions to the beaker. Adding acid starts the stopwatch; drag
+   the beaker to the water bath to change its temperature. Press **R** to reset
+   or **C** to copy recorded results.
 4. For WebGL, select **Adilisha > Build > Chemical-Kinetics (WebGL)**. The
    output lands at `Builds/web/chemical-kinetics/`; serve it locally on port
    8092 for testing.

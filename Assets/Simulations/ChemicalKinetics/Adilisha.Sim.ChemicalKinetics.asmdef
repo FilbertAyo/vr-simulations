@@ -2,7 +2,8 @@
     "name": "Adilisha.Sim.ChemicalKinetics",
     "rootNamespace": "Adilisha.Sim.ChemicalKinetics",
     "references": [
-        "Adilisha.Shared"
+        "Adilisha.Shared",
+        "Unity.InputSystem"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

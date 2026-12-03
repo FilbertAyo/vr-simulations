@@ -66,6 +66,7 @@ namespace Adilisha.Sim.ChemicalKinetics
         {
             if (liquid == null) return;
 
+            liquid.gameObject.SetActive(TotalVolume > 0f);
             float area = Mathf.PI * beakerInnerRadius * beakerInnerRadius;
             float height = Mathf.Max(0.002f, TotalVolume * 1e-6f / area);
             liquid.transform.localScale = new Vector3(beakerInnerRadius * 2f, height * 0.5f, beakerInnerRadius * 2f);

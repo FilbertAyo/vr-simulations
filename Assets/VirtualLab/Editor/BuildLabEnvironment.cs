@@ -77,7 +77,7 @@ namespace VirtualLab.EditorTools
             SetupSunSkyAndPost();
             MarkStatic(env.gameObject);
 
-            var viewer = SetupCamera(env, benches, teacher);
+            var viewer = SetupCamera(env, benches);
 
             SaveMeshes();
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -1228,7 +1228,7 @@ namespace VirtualLab.EditorTools
             vol.sharedProfile = profile;
         }
 
-        static GameObject SetupCamera(Transform env, List<Transform> benches, Transform teacherBench)
+        static GameObject SetupCamera(Transform env, List<Transform> benches)
         {
             var cam = Camera.main;
             cam.nearClipPlane = 0.02f;
@@ -1255,11 +1255,6 @@ namespace VirtualLab.EditorTools
                 new LabViewPoints.View { name = "Whole lab",   focus = P("View Whole Lab", new Vector3(-0.5f, 1.0f, 0.6f)), distance = 6.0f, pitch = 20f, yaw = -40f },
                 new LabViewPoints.View { name = "Boards",      focus = P("View Boards", new Vector3(0f, 1.6f, -RoomZ)), distance = 4.3f, pitch = 2f, yaw = 180f },
                 new LabViewPoints.View { name = "Chemistry",   focus = P("View Chemistry", benches[3].position + new Vector3(0, 1.0f, 0)), distance = 2.2f, pitch = 28f, yaw = 0f },
-                new LabViewPoints.View { name = "Biology",     focus = P("View Biology", benches[2].position + new Vector3(0, 1.0f, 0)), distance = 2.2f, pitch = 28f, yaw = 0f },
-                new LabViewPoints.View { name = "Physics",     focus = P("View Physics", benches[0].position + new Vector3(0, 1.0f, 0)), distance = 2.2f, pitch = 28f, yaw = 0f },
-                new LabViewPoints.View { name = "Technology",  focus = P("View Technology", benches[1].position + new Vector3(0, 1.0f, 0)), distance = 2.2f, pitch = 28f, yaw = 0f },
-                new LabViewPoints.View { name = "Engineering", focus = P("View Engineering", new Vector3(2.25f, 1.1f, RoomZ - 0.3f)), distance = 1.9f, pitch = 18f, yaw = 0f },
-                new LabViewPoints.View { name = "Maths",       focus = P("View Maths", teacherBench.position + new Vector3(0, 1.05f, 0)), distance = 2.4f, pitch = 18f, yaw = 180f },
                 new LabViewPoints.View { name = "Fume hood",   focus = P("View Fume Hood", new Vector3(4.05f, 1.35f, 3.5f)), distance = 2.4f, pitch = 10f, yaw = 15f },
             };
             controller.focus = views.views[0].focus;
