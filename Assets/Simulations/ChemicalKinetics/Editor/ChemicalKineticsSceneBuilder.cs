@@ -85,6 +85,7 @@ namespace Adilisha.Sim.ChemicalKinetics.Editor
             LoadMaterial("White Metal");
             LoadMaterial("Brushed Steel");
             LoadMaterial("Black Plastic");
+            LoadMaterial("Red Paint");
             LoadMaterial("Label Paper");
             LoadMaterial("Rack Wood");
             LoadMaterial("Lab Glass");
@@ -187,12 +188,11 @@ namespace Adilisha.Sim.ChemicalKinetics.Editor
                 "0.15 M\nNa\u2082S\u2082O\u2083", "Liquid Clear", ChemicalKineticsEquipment.ThiosulphateBottle);
             BuildReagentBottle(bench, "Hydrochloric Acid Bottle", new Vector3(-0.74f, top, -0.37f),
                 "2 M\nHCl", "Liquid Orange", ChemicalKineticsEquipment.AcidBottle);
-            BuildReagentBottle(bench, "Distilled Water Bottle", new Vector3(-0.98f, top, 0.34f),
-                "Distilled\nwater", "Liquid Blue", ChemicalKineticsEquipment.WaterBottle);
+            BuildWashBottle(bench, new Vector3(-0.98f, top, 0.34f));
 
             BuildWaterBath(bench, new Vector3(0.78f, top, -0.36f));
             BuildStopwatch(bench, new Vector3(0.43f, top, -0.37f));
-            BuildThermometer(bench, new Vector3(-0.2f, top, 0.02f));
+            BuildThermometer(bench, new Vector3(0.12f, top, -0.08f));
             BuildConicalFlask(bench, "Conical Flask 250 mL", new Vector3(-0.65f, top, 0.34f));
             BuildConicalFlask(bench, "Conical Flask 100 mL", new Vector3(-0.37f, top, 0.34f));
             BuildSpareBeaker(bench, new Vector3(-0.1f, top, 0.34f));
@@ -221,37 +221,30 @@ namespace Adilisha.Sim.ChemicalKinetics.Editor
 
         static void BuildBeakerGlass(Transform root, FieldReactionBeaker beaker)
         {
-            const int segments = 32;
             const float radius = 0.043f;
             const float height = 0.105f;
-            float segmentWidth = 2f * Mathf.PI * radius / segments + 0.0004f;
 
             Part(PrimitiveType.Cylinder, "Beaker Base", root, new Vector3(0f, 0.003f, 0f),
-                new Vector3(radius * 2f, 0.003f, radius * 2f), "Lab Glass");
-            for (int i = 0; i < segments; i++)
-            {
-                float angle = i * Mathf.PI * 2f / segments;
-                Vector3 position = new Vector3(Mathf.Cos(angle) * radius, height * 0.5f + 0.003f,
-                    Mathf.Sin(angle) * radius);
-                var panel = Part(PrimitiveType.Cube, $"Beaker Glass Wall {i}", root, position,
-                    new Vector3(0.0018f, height, segmentWidth), "Lab Glass");
-                panel.transform.localRotation = Quaternion.Euler(0f, -angle * Mathf.Rad2Deg, 0f);
-
-                Vector3 rimPosition = new Vector3(Mathf.Cos(angle) * radius, height + 0.006f,
-                    Mathf.Sin(angle) * radius);
-                var rim = Part(PrimitiveType.Cube, $"Beaker Rim {i}", root, rimPosition,
-                    new Vector3(0.0035f, 0.0025f, segmentWidth), "Lab Glass");
-                rim.transform.localRotation = Quaternion.Euler(0f, -angle * Mathf.Rad2Deg, 0f);
-            }
+                new Vector3(radius * 2.08f, 0.004f, radius * 2.08f), "Lab Glass");
+            RevolvedShell("Beaker Open Glass Wall and Rolled Rim", root, Vector3.zero,
+                new[]
+                {
+                    new Vector2(radius, 0.005f),
+                    new Vector2(radius, height),
+                    new Vector2(radius + 0.002f, height + 0.001f),
+                    new Vector2(radius - 0.002f, height + 0.001f),
+                    new Vector2(radius - 0.002f, 0.008f)
+                }, 48, "Lab Glass");
 
             for (int mark = 1; mark <= 4; mark++)
             {
-                float y = 0.006f + mark * 0.020f;
+                float y = 0.008f + mark * 0.020f;
                 Part(PrimitiveType.Cube, $"Graduation {mark * 25} mL", root,
-                    new Vector3(0f, y, -radius - 0.001f),
-                    new Vector3(mark % 2 == 0 ? 0.018f : 0.012f, 0.0012f, 0.001f), "White Metal");
-                Label($"Graduation Label {mark * 25}", root, new Vector3(0.021f, y, -radius - 0.002f),
-                    mark % 2 == 0 ? $"{mark * 25}" : string.Empty, 0.00045f, Color.white);
+                    new Vector3(0.008f, y, -radius - 0.001f),
+                    new Vector3(mark % 2 == 0 ? 0.020f : 0.012f, 0.001f, 0.001f), "Black Plastic");
+                if (mark % 2 == 0)
+                    Label($"Graduation Label {mark * 25}", root, new Vector3(0.026f, y, -radius - 0.002f),
+                        $"{mark * 25}", 0.0012f, Color.black);
             }
 
             var liquid = Part(PrimitiveType.Cylinder, "Thiosulphate Solution", root, Vector3.zero,
@@ -268,24 +261,35 @@ namespace Adilisha.Sim.ChemicalKinetics.Editor
             const float radius = 0.018f;
             const float height = 0.19f;
             Part(PrimitiveType.Cylinder, "Measuring Cylinder Foot", cylinder, new Vector3(0f, 0.008f, 0f),
-                new Vector3(0.07f, 0.008f, 0.07f), "Lab Glass");
-            Part(PrimitiveType.Cylinder, "Measuring Cylinder Glass", cylinder, new Vector3(0f, height * 0.5f, 0f),
-                new Vector3(radius * 2f, height * 0.5f, radius * 2f), "Lab Glass");
-            Part(PrimitiveType.Cylinder, "Measuring Cylinder Lip", cylinder, new Vector3(0f, height, 0f),
-                new Vector3(radius * 2.2f, 0.002f, radius * 2.2f), "Lab Glass");
+                new Vector3(0.072f, 0.008f, 0.072f), "White Metal");
+            RevolvedShell("Graduated Cylinder Open Glass Tube", cylinder, Vector3.zero,
+                new[]
+                {
+                    new Vector2(radius, 0.014f),
+                    new Vector2(radius, height - 0.003f),
+                    new Vector2(radius + 0.002f, height),
+                    new Vector2(radius - 0.002f, height),
+                    new Vector2(radius - 0.002f, 0.016f)
+                }, 40, "Lab Glass");
             var measuredLiquid = Part(PrimitiveType.Cylinder, "Measured Liquid", cylinder, new Vector3(0f, 0.008f, 0f),
                 new Vector3(radius * 1.65f, 0.001f, radius * 1.65f), "Liquid Blue");
             measuredLiquid.SetActive(false);
 
-            int markings = 10;
+            int markings = maxVolumeMl <= 10f ? 10 : 20;
             for (int mark = 1; mark <= markings; mark++)
             {
-                float y = 0.02f + mark * (height - 0.035f) / markings;
+                float y = 0.024f + mark * (height - 0.045f) / markings;
                 int volume = Mathf.RoundToInt(mark * maxVolumeMl / markings);
+                bool majorMark = mark % (maxVolumeMl <= 10f ? 2 : 2) == 0;
                 Part(PrimitiveType.Cube, $"Cylinder Graduation {volume} mL", cylinder,
-                    new Vector3(0f, y, -radius - 0.001f),
-                    new Vector3(mark % 2 == 0 ? 0.014f : 0.008f, 0.0008f, 0.001f), "White Metal");
+                    new Vector3(majorMark ? 0.005f : 0.009f, y, -radius - 0.001f),
+                    new Vector3(majorMark ? 0.018f : 0.010f, 0.0012f, 0.0012f), "Black Plastic");
+                if (majorMark)
+                    Label($"Cylinder Volume {volume} mL", cylinder,
+                        new Vector3(0.027f, y, -radius - 0.002f), volume.ToString(), 0.0011f, Color.black);
             }
+            Label("Cylinder Capacity Label", cylinder, new Vector3(0f, height + 0.012f, -0.02f),
+                $"{maxVolumeMl:0} mL", 0.0016f, Color.black);
 
             var item = cylinder.gameObject.AddComponent<ChemicalKineticsItem>();
             item.equipment = ChemicalKineticsEquipment.MeasuringCylinder;
@@ -302,40 +306,91 @@ namespace Adilisha.Sim.ChemicalKinetics.Editor
             string liquid, ChemicalKineticsEquipment equipment)
         {
             var bottle = Group(name, bench, position);
-            Part(PrimitiveType.Cylinder, "Bottle Body", bottle, new Vector3(0f, 0.052f, 0f),
-                new Vector3(0.06f, 0.052f, 0.06f), "Amber Glass");
+            RevolvedShell("Reagent Bottle Amber Glass Body", bottle, Vector3.zero,
+                new[]
+                {
+                    new Vector2(0.030f, 0.006f),
+                    new Vector2(0.030f, 0.086f),
+                    new Vector2(0.014f, 0.108f),
+                    new Vector2(0.012f, 0.132f),
+                    new Vector2(0.014f, 0.136f),
+                    new Vector2(0.009f, 0.136f),
+                    new Vector2(0.009f, 0.130f),
+                    new Vector2(0.011f, 0.106f),
+                    new Vector2(0.027f, 0.084f),
+                    new Vector2(0.027f, 0.010f)
+                }, 40, "Amber Glass");
             Part(PrimitiveType.Cylinder, "Bottle Contents", bottle, new Vector3(0f, 0.04f, 0f),
                 new Vector3(0.052f, 0.039f, 0.052f), liquid);
-            Part(PrimitiveType.Cylinder, "Bottle Shoulder", bottle, new Vector3(0f, 0.105f, 0f),
-                new Vector3(0.043f, 0.018f, 0.043f), "Amber Glass");
-            Part(PrimitiveType.Cylinder, "Bottle Neck", bottle, new Vector3(0f, 0.13f, 0f),
-                new Vector3(0.025f, 0.02f, 0.025f), "Amber Glass");
-            Part(PrimitiveType.Cylinder, "Bottle Cap", bottle, new Vector3(0f, 0.15f, 0f),
-                new Vector3(0.03f, 0.012f, 0.03f), "Black Plastic");
-            Part(PrimitiveType.Cube, "Bottle Label", bottle, new Vector3(0f, 0.055f, -0.0305f),
-                new Vector3(0.047f, 0.029f, 0.0015f), "Label Paper");
-            Label("Bottle Label Text", bottle, new Vector3(0f, 0.056f, -0.032f), label,
-                0.00055f, Color.black);
-            AddItem(bottle, equipment, new Vector3(0f, 0.075f, 0f), new Vector3(0.08f, 0.17f, 0.08f));
+            Part(PrimitiveType.Cylinder, "Ribbed Bottle Cap", bottle, new Vector3(0f, 0.143f, 0f),
+                new Vector3(0.032f, 0.009f, 0.032f), "Black Plastic");
+            for (int rib = 0; rib < 12; rib++)
+            {
+                float angle = rib * Mathf.PI * 2f / 12f;
+                Part(PrimitiveType.Cube, $"Bottle Cap Grip {rib + 1}", bottle,
+                    new Vector3(Mathf.Cos(angle) * 0.015f, 0.143f, Mathf.Sin(angle) * 0.015f),
+                    new Vector3(0.002f, 0.014f, 0.004f), "White Metal")
+                    .transform.localRotation = Quaternion.Euler(0f, -angle * Mathf.Rad2Deg, 0f);
+            }
+            Part(PrimitiveType.Cube, "Bottle Label", bottle, new Vector3(0f, 0.052f, -0.0305f),
+                new Vector3(0.052f, 0.042f, 0.0015f), "Label Paper");
+            Label("Bottle Label Text", bottle, new Vector3(0f, 0.052f, -0.032f), label,
+                0.0009f, Color.black);
+            AddItem(bottle, equipment, new Vector3(0f, 0.075f, 0f), new Vector3(0.08f, 0.16f, 0.08f));
+        }
+
+        static void BuildWashBottle(Transform bench, Vector3 position)
+        {
+            var bottle = Group("Distilled Water Wash Bottle", bench, position);
+            RevolvedShell("Wash Bottle Translucent Plastic Body", bottle, Vector3.zero,
+                new[]
+                {
+                    new Vector2(0.030f, 0.006f),
+                    new Vector2(0.030f, 0.090f),
+                    new Vector2(0.020f, 0.105f),
+                    new Vector2(0.012f, 0.115f),
+                    new Vector2(0.012f, 0.125f),
+                    new Vector2(0.009f, 0.125f),
+                    new Vector2(0.009f, 0.115f),
+                    new Vector2(0.018f, 0.103f),
+                    new Vector2(0.027f, 0.088f),
+                    new Vector2(0.027f, 0.010f)
+                }, 40, "Lab Glass");
+            Part(PrimitiveType.Cylinder, "Wash Bottle Water", bottle, new Vector3(0f, 0.045f, 0f),
+                new Vector3(0.052f, 0.07f, 0.052f), "Liquid Blue");
+            Part(PrimitiveType.Cylinder, "Wash Bottle Screw Cap", bottle, new Vector3(0f, 0.132f, 0f),
+                new Vector3(0.034f, 0.012f, 0.034f), "Black Plastic");
+            Rod("Wash Bottle Spout Lower", bottle, new Vector3(0.012f, 0.137f, 0f),
+                new Vector3(0.034f, 0.205f, 0f), 0.005f, "White Metal");
+            Rod("Wash Bottle Spout Tip", bottle, new Vector3(0.034f, 0.205f, 0f),
+                new Vector3(0.050f, 0.218f, 0f), 0.0025f, "White Metal");
+            Part(PrimitiveType.Cube, "Wash Bottle Label", bottle, new Vector3(0f, 0.055f, -0.0305f),
+                new Vector3(0.052f, 0.038f, 0.0015f), "Label Paper");
+            Label("Wash Bottle Label Text", bottle, new Vector3(0f, 0.055f, -0.032f),
+                "DISTILLED\nWATER", 0.00085f, Color.black);
+            AddItem(bottle, ChemicalKineticsEquipment.WaterBottle, new Vector3(0f, 0.09f, 0f),
+                new Vector3(0.09f, 0.20f, 0.09f));
         }
 
         static void BuildThermometer(Transform bench, Vector3 position)
         {
             var thermometer = Group("Laboratory Thermometer", bench, position);
-            Part(PrimitiveType.Cylinder, "Thermometer Stem", thermometer, new Vector3(0f, 0.09f, 0f),
-                new Vector3(0.009f, 0.09f, 0.009f), "White Metal");
-            Part(PrimitiveType.Cylinder, "Thermometer Bulb", thermometer, new Vector3(0f, 0.012f, 0f),
-                new Vector3(0.018f, 0.012f, 0.018f), "Liquid Orange");
-            Part(PrimitiveType.Cube, "Thermometer Scale", thermometer, new Vector3(0f, 0.105f, -0.0055f),
-                new Vector3(0.004f, 0.11f, 0.001f), "Liquid Orange");
+            Part(PrimitiveType.Cube, "Thermometer Backing", thermometer, new Vector3(0f, 0.155f, 0.006f),
+                new Vector3(0.055f, 0.29f, 0.008f), "White Metal");
+            Part(PrimitiveType.Cylinder, "Thermometer Stem", thermometer, new Vector3(0f, 0.14f, -0.002f),
+                new Vector3(0.012f, 0.13f, 0.012f), "Lab Glass");
+            Part(PrimitiveType.Cylinder, "Thermometer Bulb", thermometer, new Vector3(0f, 0.018f, -0.002f),
+                new Vector3(0.032f, 0.02f, 0.032f), "Liquid Orange");
+            Part(PrimitiveType.Cube, "Thermometer Scale", thermometer, new Vector3(0f, 0.14f, -0.010f),
+                new Vector3(0.007f, 0.18f, 0.002f), "Liquid Orange");
             for (int i = 0; i < 6; i++)
                 Part(PrimitiveType.Cube, $"Thermometer Graduation {i}", thermometer,
-                    new Vector3(0f, 0.04f + i * 0.022f, -0.0065f),
-                    new Vector3(0.012f, 0.001f, 0.001f), "Black Plastic");
-            Label("Thermometer Scale Label", thermometer, new Vector3(0.012f, 0.14f, -0.008f),
-                "°C", 0.0004f, Color.black);
-            AddItem(thermometer, ChemicalKineticsEquipment.Thermometer, new Vector3(0f, 0.1f, 0f),
-                new Vector3(0.04f, 0.21f, 0.025f));
+                    new Vector3(0.012f, 0.055f + i * 0.03f, -0.012f),
+                    new Vector3(0.02f, 0.002f, 0.002f), "Black Plastic");
+            Label("Thermometer Scale Label", thermometer, new Vector3(0.015f, 0.24f, -0.012f),
+                "°C", 0.008f, Color.black);
+            AddItem(thermometer, ChemicalKineticsEquipment.Thermometer, new Vector3(0f, 0.17f, 0f),
+                new Vector3(0.08f, 0.30f, 0.04f));
         }
 
         static void BuildStopwatch(Transform bench, Vector3 position)
@@ -359,14 +414,27 @@ namespace Adilisha.Sim.ChemicalKinetics.Editor
         static void BuildConicalFlask(Transform bench, string name, Vector3 position)
         {
             var flask = Group(name, bench, position);
-            Part(PrimitiveType.Sphere, "Conical Flask Body", flask, new Vector3(0f, 0.06f, 0f),
-                new Vector3(0.095f, 0.11f, 0.095f), "Lab Glass");
-            Part(PrimitiveType.Cylinder, "Flask Neck", flask, new Vector3(0f, 0.15f, 0f),
-                new Vector3(0.028f, 0.045f, 0.028f), "Lab Glass");
-            Part(PrimitiveType.Cylinder, "Flask Lip", flask, new Vector3(0f, 0.197f, 0f),
-                new Vector3(0.034f, 0.004f, 0.034f), "Lab Glass");
-            Part(PrimitiveType.Sphere, "Flask Solution", flask, new Vector3(0f, 0.04f, 0f),
-                new Vector3(0.072f, 0.055f, 0.072f), "Liquid Blue");
+            if (name.Contains("100")) flask.localScale = Vector3.one * 0.82f;
+            Part(PrimitiveType.Cylinder, "Conical Flask Thick Base", flask, new Vector3(0f, 0.006f, 0f),
+                new Vector3(0.10f, 0.006f, 0.10f), "Lab Glass");
+            RevolvedShell("Conical Flask Open Erlenmeyer Glass", flask, Vector3.zero,
+                new[]
+                {
+                    new Vector2(0.050f, 0.012f),
+                    new Vector2(0.048f, 0.025f),
+                    new Vector2(0.013f, 0.145f),
+                    new Vector2(0.013f, 0.198f),
+                    new Vector2(0.016f, 0.202f),
+                    new Vector2(0.010f, 0.202f),
+                    new Vector2(0.010f, 0.145f),
+                    new Vector2(0.044f, 0.027f)
+                }, 48, "Lab Glass");
+            Part(PrimitiveType.Cylinder, "Flask Solution", flask, new Vector3(0f, 0.028f, 0f),
+                new Vector3(0.078f, 0.006f, 0.078f), "Liquid Blue");
+            Part(PrimitiveType.Cube, "Flask Capacity Label", flask, new Vector3(0f, 0.055f, -0.048f),
+                new Vector3(0.045f, 0.018f, 0.002f), "Label Paper");
+            Label("Flask Capacity", flask, new Vector3(0f, 0.055f, -0.050f),
+                name.Contains("250") ? "250 mL" : "100 mL", 0.001f, Color.black);
             AddItem(flask, ChemicalKineticsEquipment.ConicalFlask, new Vector3(0f, 0.1f, 0f),
                 new Vector3(0.12f, 0.22f, 0.12f));
         }
@@ -374,16 +442,27 @@ namespace Adilisha.Sim.ChemicalKinetics.Editor
         static void BuildSpareBeaker(Transform bench, Vector3 position)
         {
             var spare = Group("Spare 100 mL Beaker", bench, position);
-            Part(PrimitiveType.Cylinder, "Spare Beaker Base", spare, new Vector3(0f, 0.003f, 0f),
-                new Vector3(0.07f, 0.003f, 0.07f), "Lab Glass");
-            Part(PrimitiveType.Cylinder, "Spare Beaker Body", spare, new Vector3(0f, 0.055f, 0f),
-                new Vector3(0.07f, 0.052f, 0.07f), "Lab Glass");
-            Part(PrimitiveType.Cylinder, "Spare Beaker Rim", spare, new Vector3(0f, 0.109f, 0f),
-                new Vector3(0.074f, 0.003f, 0.074f), "Lab Glass");
+            Part(PrimitiveType.Cylinder, "Spare Beaker Thick Base", spare, new Vector3(0f, 0.004f, 0f),
+                new Vector3(0.076f, 0.006f, 0.076f), "Lab Glass");
+            RevolvedShell("Spare Beaker Open Glass Wall and Rim", spare, Vector3.zero,
+                new[]
+                {
+                    new Vector2(0.036f, 0.008f),
+                    new Vector2(0.036f, 0.105f),
+                    new Vector2(0.038f, 0.107f),
+                    new Vector2(0.034f, 0.107f),
+                    new Vector2(0.034f, 0.009f)
+                }, 40, "Lab Glass");
             for (int i = 1; i <= 4; i++)
+            {
                 Part(PrimitiveType.Cube, $"Spare Beaker Mark {i}", spare,
                     new Vector3(0f, 0.015f + i * 0.02f, -0.036f),
-                    new Vector3(0.018f, 0.001f, 0.001f), "White Metal");
+                    new Vector3(0.018f, 0.0012f, 0.0012f), "Black Plastic");
+                if (i % 2 == 0)
+                    Label($"Spare Beaker Mark Label {i}", spare,
+                        new Vector3(0.022f, 0.015f + i * 0.02f, -0.037f), $"{i * 25}",
+                        0.0008f, Color.black);
+            }
             AddItem(spare, ChemicalKineticsEquipment.SpareBeaker, new Vector3(0f, 0.06f, 0f),
                 new Vector3(0.09f, 0.13f, 0.09f));
         }
@@ -392,15 +471,23 @@ namespace Adilisha.Sim.ChemicalKinetics.Editor
         {
             var pipette = Group("Pipette and Filler", bench, position);
             Rod("Graduated Pipette", pipette, new Vector3(0f, 0f, 0f), new Vector3(0f, 0.19f, 0f),
-                0.003f, "Lab Glass");
-            Part(PrimitiveType.Sphere, "Pipette Filler Bulb", pipette, new Vector3(0f, 0.205f, 0f),
-                new Vector3(0.035f, 0.04f, 0.035f), "Black Plastic");
+                0.004f, "Lab Glass");
+            Rod("Pipette Narrow Tip", pipette, new Vector3(0f, -0.035f, 0f),
+                new Vector3(0f, 0.015f, 0f), 0.0015f, "Lab Glass");
+            Part(PrimitiveType.Sphere, "Red Rubber Pipette Filler Bulb", pipette, new Vector3(0f, 0.205f, 0f),
+                new Vector3(0.034f, 0.042f, 0.034f), "Red Paint");
             Part(PrimitiveType.Cylinder, "Pipette Filler Neck", pipette, new Vector3(0f, 0.235f, 0f),
-                new Vector3(0.012f, 0.025f, 0.012f), "Black Plastic");
-            for (int i = 1; i <= 5; i++)
+                new Vector3(0.012f, 0.025f, 0.012f), "White Metal");
+            for (int i = 1; i <= 10; i++)
+            {
                 Part(PrimitiveType.Cube, $"Pipette Graduation {i}", pipette,
-                    new Vector3(0.006f, 0.025f + i * 0.025f, -0.003f),
-                    new Vector3(0.008f, 0.001f, 0.001f), "White Metal");
+                    new Vector3(0.005f, 0.025f + i * 0.014f, -0.003f),
+                    new Vector3(i % 2 == 0 ? 0.009f : 0.005f, 0.001f, 0.001f), "Black Plastic");
+                if (i % 2 == 0)
+                    Label($"Pipette Graduation Label {i}", pipette,
+                        new Vector3(0.011f, 0.025f + i * 0.014f, -0.004f),
+                        (i * 2).ToString(), 0.00055f, Color.black);
+            }
             AddItem(pipette, ChemicalKineticsEquipment.Pipette, new Vector3(0f, 0.12f, 0f),
                 new Vector3(0.05f, 0.28f, 0.05f));
         }
@@ -408,10 +495,12 @@ namespace Adilisha.Sim.ChemicalKinetics.Editor
         static void BuildWaterBath(Transform bench, Vector3 position)
         {
             var bath = Group("Water Bath", bench, position);
-            Part(PrimitiveType.Cube, "Bath Base", bath, new Vector3(0f, 0.045f, 0f),
-                new Vector3(0.34f, 0.09f, 0.26f), "Black Plastic");
-            Part(PrimitiveType.Cube, "Bath Water", bath, new Vector3(0f, 0.094f, 0f),
-                new Vector3(0.29f, 0.012f, 0.21f), "Liquid Blue");
+            Part(PrimitiveType.Cube, "Stainless Water Bath Housing", bath, new Vector3(0f, 0.047f, 0f),
+                new Vector3(0.34f, 0.094f, 0.26f), "White Metal");
+            Part(PrimitiveType.Cube, "Bath Inner Well", bath, new Vector3(0f, 0.094f, 0f),
+                new Vector3(0.29f, 0.012f, 0.21f), "Black Plastic");
+            Part(PrimitiveType.Cube, "Bath Water Surface", bath, new Vector3(0f, 0.101f, 0f),
+                new Vector3(0.27f, 0.003f, 0.19f), "Liquid Blue");
             Part(PrimitiveType.Cube, "Bath Rim Front", bath, new Vector3(0f, 0.11f, -0.125f),
                 new Vector3(0.34f, 0.025f, 0.012f), "White Metal");
             Part(PrimitiveType.Cube, "Bath Rim Back", bath, new Vector3(0f, 0.11f, 0.125f),
@@ -424,6 +513,12 @@ namespace Adilisha.Sim.ChemicalKinetics.Editor
                 new Vector3(0.11f, 0.04f, 0.006f), "Screen");
             Label("Bath Temperature", bath, new Vector3(0f, 0.075f, -0.141f),
                 "40°C", 0.001f, Color.black);
+            Part(PrimitiveType.Cylinder, "Bath Control Dial", bath, new Vector3(0.11f, 0.075f, -0.14f),
+                new Vector3(0.025f, 0.012f, 0.025f), "Black Plastic");
+            Part(PrimitiveType.Cube, "Bath Brand Plate", bath, new Vector3(-0.11f, 0.075f, -0.14f),
+                new Vector3(0.09f, 0.025f, 0.004f), "Black Plastic");
+            Label("Bath Brand", bath, new Vector3(-0.11f, 0.075f, -0.143f),
+                "WATER BATH", 0.0007f, Color.white);
             AddItem(bath, ChemicalKineticsEquipment.WaterBath, new Vector3(0f, 0.06f, 0f),
                 new Vector3(0.36f, 0.14f, 0.28f));
         }
@@ -431,16 +526,18 @@ namespace Adilisha.Sim.ChemicalKinetics.Editor
         static void BuildBalance(Transform bench, Vector3 position)
         {
             var balance = Group("Measuring Balance", bench, position);
-            Part(PrimitiveType.Cube, "Balance Base", balance, new Vector3(0f, 0.025f, 0f),
-                new Vector3(0.22f, 0.05f, 0.16f), "White Metal");
+            Part(PrimitiveType.Cube, "Electronic Balance Housing", balance, new Vector3(0f, 0.03f, 0f),
+                new Vector3(0.23f, 0.06f, 0.17f), "White Metal");
             Part(PrimitiveType.Cube, "Balance Display", balance, new Vector3(0f, 0.045f, -0.083f),
                 new Vector3(0.12f, 0.035f, 0.006f), "Screen");
             Label("Balance Reading", balance, new Vector3(0f, 0.045f, -0.087f),
                 "0.00 g", 0.0008f, Color.black);
-            Part(PrimitiveType.Cylinder, "Balance Pan Support", balance, new Vector3(0f, 0.06f, 0.015f),
-                new Vector3(0.012f, 0.015f, 0.012f), "Brushed Steel");
-            Part(PrimitiveType.Cylinder, "Balance Pan", balance, new Vector3(0f, 0.078f, 0.015f),
-                new Vector3(0.15f, 0.006f, 0.13f), "Brushed Steel");
+            Part(PrimitiveType.Cylinder, "Balance Stainless Pan", balance, new Vector3(0f, 0.067f, 0.025f),
+                new Vector3(0.16f, 0.008f, 0.14f), "Brushed Steel");
+            Part(PrimitiveType.Cube, "Balance Zero Button", balance, new Vector3(-0.075f, 0.047f, -0.083f),
+                new Vector3(0.018f, 0.012f, 0.008f), "Black Plastic");
+            Part(PrimitiveType.Cube, "Balance Unit Button", balance, new Vector3(0.075f, 0.047f, -0.083f),
+                new Vector3(0.018f, 0.012f, 0.008f), "Black Plastic");
             AddItem(balance, ChemicalKineticsEquipment.Balance, new Vector3(0f, 0.04f, 0f),
                 new Vector3(0.25f, 0.1f, 0.19f));
         }
@@ -450,17 +547,30 @@ namespace Adilisha.Sim.ChemicalKinetics.Editor
             var rack = Group("Test Tube Rack with Six Tubes", bench, position);
             Part(PrimitiveType.Cube, "Rack Base", rack, new Vector3(0f, 0.018f, 0f),
                 new Vector3(0.2f, 0.025f, 0.1f), "Rack Wood");
-            Part(PrimitiveType.Cube, "Rack Top", rack, new Vector3(0f, 0.09f, 0f),
-                new Vector3(0.2f, 0.018f, 0.1f), "Rack Wood");
+            Part(PrimitiveType.Cube, "Rack Front Rail", rack, new Vector3(0f, 0.09f, -0.042f),
+                new Vector3(0.2f, 0.018f, 0.016f), "Rack Wood");
+            Part(PrimitiveType.Cube, "Rack Back Rail", rack, new Vector3(0f, 0.09f, 0.042f),
+                new Vector3(0.2f, 0.018f, 0.016f), "Rack Wood");
             for (int i = 0; i < 6; i++)
             {
                 float x = -0.075f + i * 0.03f;
-                Part(PrimitiveType.Cylinder, $"Test Tube {i + 1}", rack, new Vector3(x, 0.12f, 0f),
-                    new Vector3(0.014f, 0.09f, 0.014f), "Lab Glass");
-                Part(PrimitiveType.Sphere, $"Test Tube Rounded Bottom {i + 1}", rack,
-                    new Vector3(x, 0.035f, 0f), new Vector3(0.014f, 0.015f, 0.014f), "Lab Glass");
+                RevolvedShell($"Open Test Tube Glass {i + 1}", rack, new Vector3(x, 0f, 0f),
+                    new[]
+                    {
+                        new Vector2(0.007f, 0.018f),
+                        new Vector2(0.007f, 0.18f),
+                        new Vector2(0.008f, 0.182f),
+                        new Vector2(0.006f, 0.182f),
+                        new Vector2(0.006f, 0.020f)
+                    }, 24, "Lab Glass");
+                RevolvedShell($"Test Tube Rack Hole Rim {i + 1}", rack, new Vector3(x, 0.099f, 0f),
+                    new[]
+                    {
+                        new Vector2(0.008f, 0f), new Vector2(0.014f, 0f),
+                        new Vector2(0.014f, 0.002f), new Vector2(0.008f, 0.002f)
+                    }, 24, "Black Plastic");
                 Part(PrimitiveType.Cylinder, $"Test Tube Contents {i + 1}", rack,
-                    new Vector3(x, 0.055f, 0f), new Vector3(0.009f, 0.025f, 0.009f),
+                    new Vector3(x, 0.045f, 0f), new Vector3(0.009f, 0.025f, 0.009f),
                     i % 2 == 0 ? "Liquid Clear" : "Liquid Blue");
             }
             AddItem(rack, ChemicalKineticsEquipment.TestTubeRack, new Vector3(0f, 0.09f, 0f),
@@ -491,12 +601,16 @@ namespace Adilisha.Sim.ChemicalKinetics.Editor
         static void BuildSafetyGoggles(Transform bench, Vector3 position)
         {
             var goggles = Group("Safety Goggles", bench, position);
-            Part(PrimitiveType.Cube, "Left Goggle Lens", goggles, new Vector3(-0.035f, 0.025f, 0f),
-                new Vector3(0.05f, 0.035f, 0.012f), "Lab Glass");
-            Part(PrimitiveType.Cube, "Right Goggle Lens", goggles, new Vector3(0.035f, 0.025f, 0f),
-                new Vector3(0.05f, 0.035f, 0.012f), "Lab Glass");
-            Part(PrimitiveType.Cube, "Goggle Bridge", goggles, new Vector3(0f, 0.025f, 0f),
-                new Vector3(0.02f, 0.008f, 0.016f), "Black Plastic");
+            Part(PrimitiveType.Sphere, "Left Goggle Frame", goggles, new Vector3(-0.035f, 0.025f, 0f),
+                new Vector3(0.062f, 0.044f, 0.018f), "Black Plastic");
+            Part(PrimitiveType.Sphere, "Right Goggle Frame", goggles, new Vector3(0.035f, 0.025f, 0f),
+                new Vector3(0.062f, 0.044f, 0.018f), "Black Plastic");
+            Part(PrimitiveType.Sphere, "Left Clear Safety Lens", goggles, new Vector3(-0.035f, 0.025f, -0.006f),
+                new Vector3(0.05f, 0.032f, 0.014f), "Lab Glass");
+            Part(PrimitiveType.Sphere, "Right Clear Safety Lens", goggles, new Vector3(0.035f, 0.025f, -0.006f),
+                new Vector3(0.05f, 0.032f, 0.014f), "Lab Glass");
+            Part(PrimitiveType.Cube, "Goggle Bridge", goggles, new Vector3(0f, 0.025f, -0.004f),
+                new Vector3(0.018f, 0.008f, 0.012f), "Black Plastic");
             Rod("Goggle Strap Left", goggles, new Vector3(-0.06f, 0.025f, 0f),
                 new Vector3(-0.1f, 0.02f, 0.045f), 0.003f, "Black Plastic");
             Rod("Goggle Strap Right", goggles, new Vector3(0.06f, 0.025f, 0f),
@@ -508,16 +622,28 @@ namespace Adilisha.Sim.ChemicalKinetics.Editor
         static void BuildLabCoat(Transform bench, Vector3 position)
         {
             var coat = Group("Laboratory Coat and Hanger", bench, position);
-            Part(PrimitiveType.Cube, "Coat Torso", coat, new Vector3(0f, 0.15f, 0f),
-                new Vector3(0.16f, 0.22f, 0.06f), "Label Paper");
-            Part(PrimitiveType.Cube, "Coat Left Sleeve", coat, new Vector3(-0.105f, 0.16f, 0f),
-                new Vector3(0.055f, 0.18f, 0.055f), "Label Paper");
-            Part(PrimitiveType.Cube, "Coat Right Sleeve", coat, new Vector3(0.105f, 0.16f, 0f),
-                new Vector3(0.055f, 0.18f, 0.055f), "Label Paper");
-            Part(PrimitiveType.Cube, "Coat Collar Left", coat, new Vector3(-0.025f, 0.27f, -0.031f),
+            Part(PrimitiveType.Capsule, "Coat Torso", coat, new Vector3(0f, 0.15f, 0f),
+                new Vector3(0.075f, 0.12f, 0.035f), "Label Paper");
+            Rod("Coat Left Sleeve", coat, new Vector3(-0.05f, 0.22f, 0f),
+                new Vector3(-0.13f, 0.07f, 0f), 0.022f, "Label Paper");
+            Rod("Coat Right Sleeve", coat, new Vector3(0.05f, 0.22f, 0f),
+                new Vector3(0.13f, 0.07f, 0f), 0.022f, "Label Paper");
+            Part(PrimitiveType.Cube, "Coat Left Lapel", coat, new Vector3(-0.018f, 0.255f, -0.034f),
+                new Vector3(0.026f, 0.06f, 0.006f), "White Metal").transform.localRotation =
+                Quaternion.Euler(0f, 0f, -18f);
+            Part(PrimitiveType.Cube, "Coat Right Lapel", coat, new Vector3(0.018f, 0.255f, -0.034f),
+                new Vector3(0.026f, 0.06f, 0.006f), "White Metal").transform.localRotation =
+                Quaternion.Euler(0f, 0f, 18f);
+            Part(PrimitiveType.Cube, "Coat Breast Pocket", coat, new Vector3(-0.035f, 0.195f, -0.034f),
+                new Vector3(0.035f, 0.03f, 0.006f), "White Metal");
+            Part(PrimitiveType.Cube, "Coat Lower Pocket Left", coat, new Vector3(-0.04f, 0.11f, -0.034f),
                 new Vector3(0.045f, 0.035f, 0.006f), "White Metal");
-            Part(PrimitiveType.Cube, "Coat Collar Right", coat, new Vector3(0.025f, 0.27f, -0.031f),
+            Part(PrimitiveType.Cube, "Coat Lower Pocket Right", coat, new Vector3(0.04f, 0.11f, -0.034f),
                 new Vector3(0.045f, 0.035f, 0.006f), "White Metal");
+            for (int button = 0; button < 3; button++)
+                Part(PrimitiveType.Sphere, $"Coat Button {button + 1}", coat,
+                    new Vector3(0f, 0.12f + button * 0.045f, -0.037f),
+                    Vector3.one * 0.008f, "Brushed Steel");
             Part(PrimitiveType.Cube, "Coat Hanger", coat, new Vector3(0f, 0.29f, 0f),
                 new Vector3(0.22f, 0.008f, 0.012f), "Brushed Steel");
             Rod("Coat Hanger Hook", coat, new Vector3(0f, 0.29f, 0f),
@@ -571,6 +697,57 @@ namespace Adilisha.Sim.ChemicalKinetics.Editor
                 throw new System.InvalidOperationException(
                     $"The laboratory camera controller has no '{name}' setting.");
             field.SetValue(component, value);
+        }
+
+        static GameObject RevolvedShell(string name, Transform parent, Vector3 position,
+            Vector2[] profile, int radialSegments, string materialName)
+        {
+            var shell = new GameObject(name);
+            shell.transform.SetParent(parent, false);
+            shell.transform.localPosition = position;
+
+            var vertices = new Vector3[profile.Length * (radialSegments + 1)];
+            for (int ring = 0; ring < profile.Length; ring++)
+            {
+                for (int segment = 0; segment <= radialSegments; segment++)
+                {
+                    float angle = segment * Mathf.PI * 2f / radialSegments;
+                    vertices[ring * (radialSegments + 1) + segment] = new Vector3(
+                        Mathf.Cos(angle) * profile[ring].x,
+                        profile[ring].y,
+                        Mathf.Sin(angle) * profile[ring].x);
+                }
+            }
+
+            var triangles = new int[profile.Length * radialSegments * 6];
+            int triangle = 0;
+            for (int ring = 0; ring < profile.Length; ring++)
+            {
+                int nextRing = (ring + 1) % profile.Length;
+                for (int segment = 0; segment < radialSegments; segment++)
+                {
+                    int a = ring * (radialSegments + 1) + segment;
+                    int b = nextRing * (radialSegments + 1) + segment;
+                    int c = b + 1;
+                    int d = a + 1;
+                    triangles[triangle++] = a;
+                    triangles[triangle++] = b;
+                    triangles[triangle++] = c;
+                    triangles[triangle++] = a;
+                    triangles[triangle++] = c;
+                    triangles[triangle++] = d;
+                }
+            }
+
+            var mesh = new Mesh { name = $"{name} Mesh" };
+            mesh.vertices = vertices;
+            mesh.triangles = triangles;
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+
+            shell.AddComponent<MeshFilter>().sharedMesh = mesh;
+            shell.AddComponent<MeshRenderer>().sharedMaterial = Materials[materialName];
+            return shell;
         }
 
         static Transform Group(string name, Transform parent, Vector3 position)
