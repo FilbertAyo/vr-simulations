@@ -43,8 +43,15 @@ mergeInto(LibraryManager.library, {
       if (window.parent && window.parent !== window) {
         window.parent.postMessage(msg, "*");
       } else {
-        // Not embedded: fall back to sibling folder on the same host.
-        window.location.href = "../" + slug + "/";
+        // Not embedded: sibling folder on the same host. Keep uid/token/locale
+        // from the current query string so auth context survives the hop.
+        if (typeof slug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
+          console.error("[AdilishaBridge] Refusing navigation to unsafe slug", slug);
+          return;
+        }
+        var experimentUrl = new URL("../" + slug + "/", window.location.href);
+        experimentUrl.search = window.location.search;
+        window.location.href = experimentUrl.href;
       }
     } catch (e) {
       console.error("[AdilishaBridge] OpenExperiment failed", e);
@@ -57,7 +64,9 @@ mergeInto(LibraryManager.library, {
       if (window.parent && window.parent !== window) {
         window.parent.postMessage(msg, "*");
       } else {
-        window.location.href = "../lab/";
+        var labUrl = new URL("../lab/", window.location.href);
+        labUrl.search = window.location.search;
+        window.location.href = labUrl.href;
       }
     } catch (e) {
       console.error("[AdilishaBridge] ReturnToLab failed", e);
