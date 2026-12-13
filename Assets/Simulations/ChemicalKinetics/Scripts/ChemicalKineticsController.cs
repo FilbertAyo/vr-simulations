@@ -967,7 +967,10 @@ namespace Adilisha.Sim.ChemicalKinetics
                 return;
             }
 
-            if (sodiumSolution == null || sodiumSolution.measuredVolumeMl <= 0f)
+            // Transferring sodium empties its beaker. If we treat that as "measure
+            // sodium again", "Add acid" never appears after the flask already has it.
+            bool flaskHasSodium = beaker != null && beaker.thiosulphateVolume > 0f;
+            if (!flaskHasSodium && (sodiumSolution == null || sodiumSolution.measuredVolumeMl <= 0f))
             {
                 AddQuickActionButton("Measure sodium (50 mL)",
                     FindItem(ChemicalKineticsEquipment.ThiosulphateBottle), FindMeasuringCylinder(50f),
