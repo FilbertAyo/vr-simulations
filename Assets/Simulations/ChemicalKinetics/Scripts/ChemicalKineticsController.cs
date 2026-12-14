@@ -262,8 +262,7 @@ namespace Adilisha.Sim.ChemicalKinetics
                 if (hitName == "Stopwatch Start Button")
                 {
                     pendingActionSource = null;
-                    stopwatchRunning = true;
-                    stopwatchStarted = true;
+                    StartStopwatch();
                     status = "Stopwatch started. Click STOP when the cross disappears.";
                     return true;
                 }
@@ -283,6 +282,21 @@ namespace Adilisha.Sim.ChemicalKinetics
             }
 
             return false;
+        }
+
+        void StartStopwatch()
+        {
+            stopwatchElapsed = 0f;
+            stopwatchRunning = true;
+            stopwatchStarted = true;
+        }
+
+        void ResetStopwatch()
+        {
+            stopwatchElapsed = 0f;
+            stopwatchRunning = false;
+            stopwatchStarted = false;
+            if (timerDisplay != null) timerDisplay.text = "00:00.0";
         }
 
         bool IsHudPointer(Vector2 screenPointer)
@@ -768,7 +782,12 @@ namespace Adilisha.Sim.ChemicalKinetics
             solution.temperatureConfirmed = false;
             hasSwirled = false;
             if (beaker.StartReaction())
+            {
+                // A previous START/STOP (or a watch left running while measuring)
+                // must not be recorded as this trial's reaction time.
+                ResetStopwatch();
                 status = "Acid added. Click START, swirl once, then click STOP when the cross disappears.";
+            }
         }
 
         bool IsCrossUnderFlask()
@@ -844,9 +863,7 @@ namespace Adilisha.Sim.ChemicalKinetics
                 beaker.ResetReaction();
             }
 
-            stopwatchElapsed = 0f;
-            stopwatchRunning = false;
-            stopwatchStarted = false;
+            ResetStopwatch();
             hasSwirled = false;
             measuredReagent = Reagent.None;
             measuredVolumeMl = 0f;
@@ -864,7 +881,6 @@ namespace Adilisha.Sim.ChemicalKinetics
                     item.SetLiquidHeight(0f, item.maxVolumeMl);
             }
 
-            if (timerDisplay != null) timerDisplay.text = "00:00.0";
             status = "Reset with fresh empty containers. Measure 50 mL sodium thiosulphate and 5 mL dilute acid.";
         }
 
@@ -879,8 +895,11 @@ namespace Adilisha.Sim.ChemicalKinetics
             var table = new StringBuilder(
                 "Trial\tThiosulphate (cm3)\tAcid (cm3)\tTemperature (C)\tConcentration (M)\tTime (s)\tRate (s-1)\n");
             foreach (var trial in trials)
+            {
+                float rate = trial.time > 0f ? 1f / trial.time : 0f;
                 table.AppendLine(
-                    $"{trial.number}\t{trial.thiosulphate:0}\t{trial.acid:0}\t{trial.temperature:0}\t{trial.concentration:0.000}\t{trial.time:0.0}\t{1f / trial.time:0.0000}");
+                    $"{trial.number}\t{trial.thiosulphate:0}\t{trial.acid:0}\t{trial.temperature:0}\t{trial.concentration:0.000}\t{trial.time:0.0}\t{rate:0.0000}");
+            }
             GUIUtility.systemCopyBuffer = table.ToString();
             status = "Trial results copied. Paste into a spreadsheet.";
         }
